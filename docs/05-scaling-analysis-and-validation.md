@@ -6,6 +6,9 @@
 
 ## 5.1 Ölçekleme yasaları
 
+Ölçekleme yasası şu soruyu yanıtlar: elimizdeki hesap gücüyle ne kadar büyük bir
+modeli, ne kadar veriyle eğitmeliyiz?
+
 ### Deneysel biçim
 
 Hoffmann ve ark. (2022), kayıp ile parametre sayısı $N$ ve eğitim token sayısı
@@ -37,7 +40,7 @@ $$
 C \approx 6ND \quad \text{(FLOP)}
 $$
 
-$C$ sabitken $\mathcal{L}$'yi enküçülten $(N, D)$ çifti aranır. Sonuç kuvvet
+$C$ sabitken $\mathcal{L}$'yi en aza indiren $(N, D)$ çifti aranır. Sonuç kuvvet
 yasası biçimindedir:
 
 $$
@@ -128,8 +131,9 @@ sentetik veri gerektirir.
 
 ## 5.2 Çözümleme (decoding)
 
-Eğitilmiş model, her konumda $p = \mathrm{softmax}(z)$ dağılımını üretir.
-Metin üretmek için bu dağılımdan örnekleme yapılır.
+Eğitilmiş model metin değil, olasılık üretir: her konumda
+$p = \mathrm{softmax}(z)$ dağılımını verir. Çözümleme, bu olasılıklardan sıradaki
+token'ı seçme işidir.
 
 **En olası token'ı seçmek (greedy) neden yetersiz.** $\arg\max$ çözümlemesi
 belirlenimcidir ve yüksek olasılıklı döngülere girme eğilimindedir; üretilen
@@ -253,7 +257,7 @@ $$
 
 Kesme hatası $O(h^2)$, yuvarlama hatası $O(\epsilon_{\text{mak}}/h)$
 mertebesindedir; $h$ çok büyükse birincisi, çok küçükse ikincisi baskın olur.
-Toplam hatayı enküçülten adım
+Toplam hatayı en aza indiren adım
 
 $$
 h^{\*} \approx \epsilon_{\text{mak}}^{1/3}

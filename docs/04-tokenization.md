@@ -2,11 +2,13 @@
 
 ---
 
-# 4. Tokenizasyon ve Türkçe'nin getirdiği kısıtlar
+# 4. Tokenizasyon ve Türkçenin getirdiği kısıtlar
 
 ## 4.1 Neden token
 
-Model, ayrık simgeler üzerinde çalışır. İki uç seçenek de elverişsizdir:
+Model harfleri değil, sayıları okur. Tokenizer metni parçalara böler ve her
+parçaya bir numara verir. Bu parçalara token denir. Parçaların boyu önemlidir ve
+iki uç seçenek de elverişsizdir:
 
 **Karakter düzeyi.** Sözlük küçüktür ve bilinmeyen simge sorunu yoktur, ancak
 diziler çok uzar. Dikkatin maliyeti $T$ ile büyüdüğünden (§2.11) bu doğrudan
@@ -29,6 +31,10 @@ ilişki modele hiçbir şekilde görünmezdi.
 ## 4.2 Bayt çifti kodlaması (BPE)
 
 ### Algoritma
+
+BPE, metinde en sık yan yana gelen iki parçayı bulur ve birleştirir. Bunu sözlük
+istenen büyüklüğe ulaşana dek yineler. Böylece `ler` ve `den` gibi sık parçalar
+tek token olur.
 
 Korpus, sözcük **türleri** ve frekanslarından oluşan bir çoklu küme olarak ele
 alınır. Her tür, temel alfabedeki simgelerin dizisi olarak yazılır.
@@ -65,7 +71,7 @@ Strabon'un deseni iki noktada standart GPT-2 deseninden ayrılır:
 
 **1. Kesme işaretli ekler bütün tutulur.**
 
-Türkçe'de özel adlara gelen çekim ekleri kesme işaretiyle ayrılır. Ölçülen
+Türkçede özel adlara gelen çekim ekleri kesme işaretiyle ayrılır. Ölçülen
 davranış:
 
 ```
@@ -82,8 +88,7 @@ ortaklık modele daha zor görünür.
 > **Yaygın bir yanılgı.** "GPT-2 deseni Türkçe harfleri tanımaz" iddiası
 > **yanlıştır**. Desen `\p{L}` (Unicode harf sınıfı) kullanır ve ç, ğ, ı, ö, ş,
 > ü bu sınıfın içindedir; yukarıdaki çıktıda *bahçede* her iki desende de tek
-> parçadır. Bu belgenin önceki bir sürümünde bu hata bulunuyordu ve ölçümle
-> düzeltildi.
+> parçadır.
 
 **2. Sayı dizileri en fazla üçlü öbeklere ayrılır.** Bu, uzun sayıların sözlükte
 tek tek yer kaplamasını engeller; GPT-4'ün deseninde de bulunan bir düzenlemedir.
@@ -111,7 +116,7 @@ Sıkıştırma verimini ölçer. Aynı metin için ölçülen değerler
 Kaynak yalnızca sözlük büyüklüğü, token sayısı ve %TR bildirir; $F$ sütunu
 token sayısının 198.193'e bölünmesiyle **türetilmiştir**.
 
-Karşılaştırma için İngilizce'de $F \approx 1{,}2\text{–}1{,}3$ bildirilir; bu
+Karşılaştırma için İngilizcede $F \approx 1{,}2\text{–}1{,}3$ bildirilir; bu
 değer yukarıdaki tablonun kaynağından değil, ayrı ölçümlerdendir.
 
 **Doğurganlığın maliyeti.** $F$ iki katına çıkarsa aynı içerik iki kat token
@@ -144,7 +149,7 @@ sıkıştırdığında değil, sözlüğünün hedef dille ne kadar **hizalı** 
 
 ---
 
-## 4.4 Türkçe'nin dilbilimsel özellikleri ve tokenizasyona etkisi
+## 4.4 Türkçenin dilbilimsel özellikleri ve tokenizasyona etkisi
 
 **Eklemeli (agglutinative) yapı.** Dilbilgisel ilişkiler, köke sırayla eklenen
 biçimbirimlerle (morfem) kurulur. Her ek tek bir işlev taşır ve sınır belirgindir:
@@ -207,7 +212,7 @@ Her belge $x$ için, aşağıdaki ölçütlerin tamamı sağlanmalıdır:
 |---|---|---|
 | $\lvert x \rvert$ | $\geq 300$ karakter | kırıntı belgeleri ele |
 | Türk alfabesi oranı | $\geq 0{,}80$ | yabancı yazı sistemlerini ele |
-| Türkçe'ye özgü harf oranı | $\geq 0{,}03$ | Latin alfabeli diğer dilleri ele |
+| Türkçeye özgü harf oranı | $\geq 0{,}03$ | Latin alfabeli diğer dilleri ele |
 | En sık satırın payı | $\leq 0{,}30$ | menü/şablon metnini ele |
 | Harf / karakter oranı | $\geq 0{,}55$ | tablo ve liste döküntüsünü ele |
 | Parmak izi | görülmemiş | yinelenen belgeleri ele |
@@ -217,7 +222,7 @@ alfabesini kapsar. Dolayısıyla ikinci ölçüt tek başına İngilizce metni
 **elemez**: "This is an English document" dizisinin harflerinin tamamı Türk
 alfabesindedir.
 
-Türkçe'ye özgü harf kümesi {ç, ğ, ı, ö, ş, ü} üzerinden ölçülen oranlar:
+Türkçeye özgü harf kümesi {ç, ğ, ı, ö, ş, ü} üzerinden ölçülen oranlar:
 
 | Metin türü | Oran |
 |---|---|

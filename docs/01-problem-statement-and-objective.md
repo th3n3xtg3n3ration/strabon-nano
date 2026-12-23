@@ -6,9 +6,8 @@
 
 ## 1.1 Kapsam
 
-Bu belge dizisi, Strabon Nano'nun kuramsal temelini ve uygulama ayrıntılarını
-tanımlar. Amaç, modeldeki her bileşenin *hangi matematiksel işlemi yaptığını*,
-*neden o işlemin seçildiğini* ve *seçimin ölçülebilir sonucunu* kayda geçirmektir.
+Bu bölüm iki soruyu yanıtlar: model tam olarak neyi öğrenir ve öğrendiğini nasıl
+ölçeriz? Sonraki bölümler buradaki sembolleri kullanır.
 
 Ön koşul: doğrusal cebir (matris çarpımı, iç çarpım), çok değişkenli türev ve
 temel olasılık. Sinir ağları hakkında ön bilgi varsayılmaz.
@@ -34,7 +33,11 @@ temel olasılık. Sinir ağları hakkında ön bilgi varsayılmaz.
 
 ## 1.2 Otoregresif dil modelleme
 
-Bir dil modeli, token dizileri üzerinde bir olasılık dağılımı $p_\theta(x)$
+Dil modeli tek bir soruyu yanıtlar: buraya kadar yazılana bakınca sıradaki
+token ne olur? Cevabı tek bir token değil, bütün token'lara dağıtılmış bir
+olasılıktır.
+
+Matematikle söylersek, bir dil modeli token dizileri üzerinde bir olasılık dağılımı $p_\theta(x)$
 öğrenir. Zincir kuralı gereği herhangi bir ortak dağılım koşullu olasılıkların
 çarpımına ayrıştırılabilir:
 
@@ -63,7 +66,7 @@ $$
 \qquad H(p) = -\sum_i p_i \log p_i
 $$
 
-yani beklenen skor ile entropinin toplamını enbüyüten dağılımdır ($\Delta^{V-1}$
+yani beklenen skor ile entropinin toplamını en büyük yapan dağılımdır ($\Delta^{V-1}$
 olasılık yalınlığı). Ayrıca türevi (§1.4) özellikle sade bir biçim alır.
 
 ### Neden bu görev yeterli
@@ -85,9 +88,13 @@ düzenlilikleri — öğrenebilir.
 
 ## 1.3 Amaç fonksiyonu: negatif log-olabilirlik
 
-Eğitim, verinin model altındaki olabilirliğini enbüyütmektir. Sayısal
-kararlılık ve toplamsallık için logaritma alınır ve işaret ters çevrilerek bir
-enküçültme problemine dönüştürülür:
+Kayıp, modelin ne kadar yanıldığını gösteren tek bir sayıdır. Model doğru
+token'a yüksek olasılık verirse kayıp küçük, düşük olasılık verirse büyük olur.
+Eğitim bu sayıyı düşürür.
+
+Kayıp, doğru token'a verilen olasılığın logaritmasının eksi işaretlisidir ve
+bütün konumlar üzerinden ortalaması alınır. Logaritma, çok küçük olasılıkların
+çarpımını güvenle hesaplanabilen bir toplama çevirir:
 
 $$
 \mathcal{L}(\theta) = -\frac{1}{BT}\sum_{b=1}^{B}\sum_{t=1}^{T}
@@ -156,8 +163,10 @@ Sapmanın olağan nedenleri ilkleme ölçeği hatası veya hedef sızıntısıd�
 
 ## 1.4 Gradyan
 
-Eğitim, $\nabla_\theta \mathcal{L}$ yönünde iniş yapmaktır. Zincirin ilk halkası
-— kaybın logit'lere göre türevi — kapalı biçimde ve çarpıcı biçimde sadedir.
+Gradyan, her parametre biraz değişirse kaybın ne kadar değişeceğini söyler.
+Eğitim, parametreleri gradyanın tersi yönünde küçük adımlarla değiştirir.
+
+Hesabın ilk halkası, kaybın logit'lere göre türevidir ve çok sade çıkar.
 $p = \mathrm{softmax}(z)$ ve $y$ tek-noktalı hedef olmak üzere:
 
 $$
@@ -179,6 +188,9 @@ otomatik yapar.
 ---
 
 ## 1.5 Nedensellik kısıtı
+
+Model sıradaki token'ı tahmin ederken cevabı görmemelidir. Görürse tahmin etmeyi
+değil, kopyalamayı öğrenir.
 
 $p_\theta(x_t \mid x_{\lt t})$ tanımı gereği model, $t$ konumundaki kestirimi
 yaparken $x_{\geq t}$'yi **görmemelidir**. Bu kısıt dikkat mekanizmasında bir

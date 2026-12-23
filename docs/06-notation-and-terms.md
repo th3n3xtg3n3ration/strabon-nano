@@ -36,7 +36,7 @@
 | $\beta_1, \beta_2$ | AdamW moment katsayıları | 3.1 |
 | $\rho$ | $\eta_{\min}/\eta_{\max}$ oranı | 3.2 |
 | $c$ | gradyan kırpma eşiği | 3.3 |
-| $S$ | kayıp ölçekleme çarpanı (fp16) | 3.6 |
+| $\kappa$ | kayıp ölçekleme çarpanı (fp16) | 3.6 |
 | $E$ | gömme matrisi $\mathbb{R}^{V\times d}$ | 2.1 |
 | $R_m$ | $m$ konumu için RoPE döndürme matrisi | 2.5 |
 | $\theta_i$ | RoPE taban frekansı | 2.5 |
@@ -57,6 +57,7 @@ harfler birden çok anlamda kullanılmıştır. Karışma riski taşıyanlar:
 | $E$ | gömme matrisi (§2.1); indirgenemez kayıp (§5.1) | bağlamdan |
 | $F$ | alt katman fonksiyonu (§2.7); doğurganlık (§4.3) | bağlamdan |
 | $b$ | RoPE tabanı (§2.5); ölçekleme üssü (§5.1) | bağlamdan |
+| $S$ | toplam adım (§3.2); top-$p$ aday kümesi (§5.2) | bağlamdan |
 | $\theta$ | model parametreleri; $\theta_i$ RoPE frekansı | alt indis |
 
 $T$ (bağlam) ile $S$ (toplam adım) bilinçli olarak ayrı harflerle
@@ -130,7 +131,7 @@ olarak yükseltilmesi. → 3.2
 **Karma hassasiyet** *(mixed precision)* — Eğitimin bir bölümünün düşük
 hassasiyetli biçimlerde (bf16/fp16) yürütülmesi. → 3.6
 
-**Kayıp** *(loss)* — Enküçültülen amaç fonksiyonu; burada negatif
+**Kayıp** *(loss)* — Eğitimin düşürmeye çalıştığı sayı; burada negatif
 log-olabilirlik. Eğitilmemiş modelde $\log V$ olmalıdır. → 1.3
 
 **KV önbelleği** — Çözümleme sırasında geçmiş konumların anahtar ve değer
