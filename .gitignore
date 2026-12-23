@@ -7,3 +7,4 @@ wandb/
 *.pt
 .ipynb_checkpoints/
 .DS_Store
+.venv*/

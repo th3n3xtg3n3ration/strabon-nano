@@ -27,6 +27,7 @@ Sinir ağları hakkında ön bilgi varsayılmaz.
 | **[4. Tokenizasyon ve Türkçe'nin getirdiği kısıtlar](04-tokenization.md)** | BPE algoritması, bayt düzeyi kodlamanın sonuçları, ön-parçalama, doğurganlık ve %TR ölçütleri, Türkçe'nin eklemeli yapısı, veri süzgeçleri |
 | **[5. Ölçekleme, çözümleme ve doğrulama](05-scaling-analysis-and-validation.md)** | Chinchilla yasası ve türetimi, Türkçe veri tavanı, sıcaklık / top-$k$ / top-$p$, 33 sınamanın gerekçeleri, beklenen başarım sınırları |
 | **[Ek A. Notasyon ve terimler](06-notation-and-terms.md)** | Sembol tablosu, terim sözlüğü, kavram–kod eşlemesi |
+| **[7. Eğitim sonrası hizalama](07-post-training.md)** | Damıtma, Constitutional AI, RLAIF, ödül modeli, DPO, GRPO, değerlendirme, harness ve GPU'da çalıştırma |
 
 ---
 

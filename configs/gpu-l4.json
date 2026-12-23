@@ -1,0 +1,195 @@
+{
+  "name": "gpu-l4",
+  "about": "One 24 GB GPU, such as Google's L4. Qwen3.5 2B (4.6 GB) learns from Qwen3.5 9B (19.3 GB). All weights are Apache 2.0.",
+  "defaults": {
+    "teacher": {
+      "kind": "vllm",
+      "model": "Qwen/Qwen3.5-9B",
+      "python": ".venv-vllm/bin/python",
+      "parallel": 16,
+      "context": 8192,
+      "memory": 0.9
+    },
+    "max_tokens": 700
+  },
+  "stages": {
+    "prompts": {
+      "kind": "prompts",
+      "minutes": 240,
+      "with": {
+        "chat": 3000,
+        "code": 1500,
+        "held_out": 0.07
+      }
+    },
+    "distill": {
+      "kind": "distill",
+      "minutes": 240,
+      "with": {
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ]
+      }
+    },
+    "sft": {
+      "kind": "sft",
+      "minutes": 240,
+      "with": {
+        "model": "Qwen/Qwen3.5-2B",
+        "data": [
+          "@distill/sft.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 8,
+        "rank": 32
+      },
+      "gates": [
+        [
+          "improvement",
+          ">",
+          0
+        ]
+      ]
+    },
+    "gkd": {
+      "kind": "logit_distill",
+      "minutes": 240,
+      "with": {
+        "model": "@sft/model",
+        "teacher_model": "Qwen/Qwen3.5-4B",
+        "data": [
+          "@distill/sft.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 8,
+        "rank": 32,
+        "lr": 5e-05
+      },
+      "gates": [
+        [
+          "improvement",
+          ">",
+          0
+        ]
+      ]
+    },
+    "constitution": {
+      "kind": "constitutional",
+      "minutes": 240,
+      "with": {
+        "model": "@gkd/model",
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ]
+      }
+    },
+    "sft_cai": {
+      "kind": "sft",
+      "minutes": 240,
+      "with": {
+        "model": "@gkd/model",
+        "data": [
+          "@constitution/sft.jsonl",
+          "@distill/sft.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 8,
+        "rank": 32,
+        "epochs": 1,
+        "lr": 5e-05
+      }
+    },
+    "feedback": {
+      "kind": "ai_feedback",
+      "minutes": 240,
+      "with": {
+        "model": "@sft_cai/model",
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ],
+        "samples": 4
+      }
+    },
+    "reward": {
+      "kind": "reward",
+      "minutes": 240,
+      "with": {
+        "model": "@sft_cai/model",
+        "data": [
+          "@constitution/pairs.jsonl",
+          "@feedback/pairs.jsonl",
+          "data/human_pairs.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 8,
+        "rank": 32
+      },
+      "gates": [
+        [
+          "accuracy",
+          ">=",
+          0.6
+        ]
+      ]
+    },
+    "dpo": {
+      "kind": "dpo",
+      "minutes": 240,
+      "with": {
+        "model": "@sft_cai/model",
+        "data": [
+          "@constitution/pairs.jsonl",
+          "@feedback/pairs.jsonl",
+          "data/human_pairs.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 8,
+        "rank": 32,
+        "lr": 2e-05,
+        "epochs": 1
+      }
+    },
+    "grpo": {
+      "kind": "grpo",
+      "minutes": 360,
+      "with": {
+        "model": "@dpo/model",
+        "reward_model": "@reward/model",
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ],
+        "rank": 32,
+        "steps": 300,
+        "group": 6,
+        "batch": 1,
+        "accumulate": 4,
+        "max_new_tokens": 512
+      }
+    },
+    "evaluate": {
+      "kind": "evaluate",
+      "minutes": 240,
+      "with": {
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ],
+        "baseline": "sft",
+        "models": {
+          "base": "Qwen/Qwen3.5-2B",
+          "sft": "@sft/model",
+          "gkd": "@gkd/model",
+          "sft_cai": "@sft_cai/model",
+          "dpo": "@dpo/model",
+          "grpo": "@grpo/model"
+        }
+      },
+      "gates": [
+        [
+          "champion_sound",
+          ">=",
+          0.8
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "name": "mac",
+  "about": "A real but small run for a 16 GB Mac: Qwen3 0.6B (Apache 2.0, 1.5 GB) learns from Qwen3 8B in Ollama.",
+  "defaults": {
+    "teacher": {
+      "kind": "ollama",
+      "model": "hezarfen-qwen3-8b-16k",
+      "parallel": 1,
+      "context": 4096
+    },
+    "max_tokens": 500
+  },
+  "stages": {
+    "prompts": {
+      "kind": "prompts",
+      "minutes": 600,
+      "with": {
+        "chat": 160,
+        "code": 60,
+        "held_out": 0.15
+      },
+      "gates": [
+        [
+          "chat",
+          ">=",
+          120
+        ],
+        [
+          "code",
+          ">=",
+          40
+        ]
+      ]
+    },
+    "distill": {
+      "kind": "distill",
+      "minutes": 600,
+      "with": {
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ]
+      },
+      "gates": [
+        [
+          "kept",
+          ">=",
+          100
+        ]
+      ]
+    },
+    "sft": {
+      "kind": "sft",
+      "minutes": 240,
+      "with": {
+        "model": "Qwen/Qwen3-0.6B",
+        "data": [
+          "@distill/sft.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 4
+      },
+      "gates": [
+        [
+          "improvement",
+          ">",
+          0
+        ]
+      ]
+    },
+    "constitution": {
+      "kind": "constitutional",
+      "minutes": 600,
+      "with": {
+        "model": "@sft/model",
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ],
+        "rounds": 1
+      }
+    },
+    "sft_cai": {
+      "kind": "sft",
+      "minutes": 240,
+      "with": {
+        "model": "@sft/model",
+        "data": [
+          "@constitution/sft.jsonl",
+          "@distill/sft.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 4,
+        "epochs": 1,
+        "lr": 5e-05
+      }
+    },
+    "feedback": {
+      "kind": "ai_feedback",
+      "minutes": 600,
+      "with": {
+        "model": "@sft_cai/model",
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ],
+        "samples": 3
+      },
+      "gates": [
+        [
+          "pairs",
+          ">=",
+          20
+        ]
+      ]
+    },
+    "reward": {
+      "kind": "reward",
+      "minutes": 240,
+      "with": {
+        "model": "@sft_cai/model",
+        "data": [
+          "@constitution/pairs.jsonl",
+          "@feedback/pairs.jsonl",
+          "data/human_pairs.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 4
+      },
+      "gates": [
+        [
+          "accuracy",
+          ">=",
+          0.6
+        ]
+      ]
+    },
+    "dpo": {
+      "kind": "dpo",
+      "minutes": 240,
+      "with": {
+        "model": "@sft_cai/model",
+        "data": [
+          "@constitution/pairs.jsonl",
+          "@feedback/pairs.jsonl",
+          "data/human_pairs.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 4,
+        "lr": 2e-05,
+        "epochs": 1
+      }
+    },
+    "grpo": {
+      "kind": "grpo",
+      "minutes": 240,
+      "with": {
+        "model": "@dpo/model",
+        "reward_model": "@reward/model",
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ],
+        "steps": 60,
+        "group": 4,
+        "batch": 1,
+        "accumulate": 2,
+        "max_new_tokens": 256
+      }
+    },
+    "evaluate": {
+      "kind": "evaluate",
+      "minutes": 600,
+      "with": {
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ],
+        "baseline": "sft",
+        "models": {
+          "base": "Qwen/Qwen3-0.6B",
+          "sft": "@sft/model",
+          "sft_cai": "@sft_cai/model",
+          "dpo": "@dpo/model",
+          "grpo": "@grpo/model"
+        }
+      },
+      "gates": [
+        [
+          "champion_sound",
+          ">=",
+          0.8
+        ]
+      ]
+    }
+  }
+}

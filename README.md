@@ -31,6 +31,9 @@ it is a complete, measured, reproducible training pipeline.
 | `strabon/model.py` | RMSNorm, RoPE, grouped-query attention, SwiGLU, tied weights |
 | `strabon/train.py` | Training loop with AMP, cosine schedule and a wall-clock budget |
 | `strabon/sample.py` | Text generation from a checkpoint |
+| `strabon/align/` | Post-training: distillation, Constitutional AI, RLAIF, reward model, DPO, GRPO, evaluation, chat |
+| `strabon/harness/` | Plans, runs, resumes and records the post-training stages |
+| `configs/` | Post-training runs, the constitution and topic seeds |
 | `tests/` | Offline tests — no dataset or network access needed |
 | `scripts/run_kaggle.py` | One-command runner for Kaggle Notebooks |
 
@@ -48,6 +51,9 @@ that operation was chosen, and what the measurable consequence is.
 | [4. Tokenizasyon ve Türkçe](docs/04-tokenization.md) | BPE algorithm, consequences of byte-level encoding, pre-tokenization, fertility and %TR, Turkish agglutinative morphology, data filters |
 | [5. Ölçekleme, çözümleme ve doğrulama](docs/05-scaling-analysis-and-validation.md) | Chinchilla law and its derivation, the Turkish data ceiling, temperature / top-k / top-p, rationale for all 33 tests, expected performance limits |
 | [Ek A. Notasyon](docs/06-notation-and-terms.md) | Symbol table, glossary, concept-to-code map |
+
+The post-training pipeline has its own guide:
+[7. Eğitim sonrası hizalama](docs/07-post-training.md).
 
 Start at [docs/README.md](docs/README.md).
 
@@ -236,6 +242,7 @@ All tests run offline, with no dataset and no network:
 python -m tests.test_model       # 10 tests
 python -m tests.test_tokenizer   #  7 tests
 python -m tests.test_data        # 16 tests
+make -j3 check                   # these, the harness and the post-training stages
 ```
 
 `test_model.py` checks the properties that silently break otherwise:
@@ -281,7 +288,7 @@ Code is MIT. Trained weights inherit the licences of the training data
 | 2. Scaling runs | 🔜 | Systematic Chinchilla sweeps up to `nano-50m` |
 | 3. Evaluation harness | 🔜 | Turkish benchmarks, perplexity baselines |
 | 4. Data quality | 🔜 | Better filters, deduplication at scale |
-| 5–7. Post-training | 🔮 | Instruction tuning on an existing open base model |
+| 5–7. Post-training | 🔜 | The pipeline is in `strabon/align/`, full GPU runs are still to come |
 
 ---
 

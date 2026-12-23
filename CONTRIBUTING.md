@@ -25,6 +25,9 @@ python -m tests.test_tokenizer   #  7 tests: BPE training, %TR metric, apostroph
 python -m tests.test_data        # 16 tests: filters, deduplication, binary encoding …
 ```
 
+Changes to post-training also need `pip install -r requirements-align.txt`.
+`make -j3 check` runs every suite, and `make hooks` runs it before each push.
+
 All tests must pass before you push. If your change is expected to affect a
 test value (e.g. you changed an architecture constant), update the test and
 explain why in the PR description.
