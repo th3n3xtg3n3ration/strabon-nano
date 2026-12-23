@@ -10,6 +10,8 @@ verilir.
 
 Genel akış:
 
+![Bir ileri geçiş](assets/model.svg)
+
 $$
 h^{(0)} = E[x]
 $$

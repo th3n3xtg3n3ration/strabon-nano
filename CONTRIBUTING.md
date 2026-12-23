@@ -17,13 +17,16 @@ pip install -r requirements.txt
 
 ## Running the tests
 
-All tests run **offline** — no dataset download or network access required.
+All tests run **offline** — no dataset, no network and no downloaded model.
 
 ```bash
-python -m tests.test_model       # 10 tests: causality, initial loss, gradients, RoPE norms …
-python -m tests.test_tokenizer   #  7 tests: BPE training, %TR metric, apostrophe rule …
-python -m tests.test_data        # 16 tests: filters, deduplication, binary encoding …
+pip install -r requirements-dev.txt
+make -j4 check      # the linter, the docs check and every test suite
+make hooks          # run it before each push
 ```
+
+A single suite runs on its own, for example `python -m tests.test_model`. The
+README lists every suite and what it checks.
 
 All tests must pass before you push. If your change is expected to affect a
 test value (e.g. you changed an architecture constant), update the test and
@@ -45,14 +48,22 @@ explain why in the PR description.
 
 ## Code style
 
-- Follow the style already present in each file — no linter is enforced but
-  consistency is expected.
+- `make lint` runs `ruff` with the rules in `ruff.toml`. Lines stay under
+  100 characters.
+- Follow the style already present in each file.
 - No type-annotation changes are required, but new public functions should
   carry type hints matching the rest of the codebase.
 - Keep imports at the top of the file; use `from __future__ import annotations`
   in every module (already present).
 - No new dependencies without discussion. The core dependency list is small by
   design: `torch`, `tokenizers`, `datasets`, `numpy`.
+
+## Documentation
+
+- The chapters in `docs/` are Turkish. Short sentences, one idea each; a
+  command comes with the output it really prints.
+- Diagrams come from `scripts/draw_diagrams.py` and its palette. Change the
+  script and run `make diagrams`; never edit the SVG files by hand.
 
 ---
 
@@ -73,7 +84,7 @@ Prefix: `fix:`, `feat:`, `docs:`, `test:`, `refactor:`, `chore:`.
 
 ## Pull request checklist
 
-- [ ] All three test suites pass locally
+- [ ] `make -j4 check` passes locally
 - [ ] New behaviour is covered by a test (if applicable)
 - [ ] Documentation is updated (if the change affects user-visible behaviour)
 - [ ] The PR description explains *what* and *why*, not just *how*

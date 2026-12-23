@@ -1,0 +1,5 @@
+# Post-training only. The pretraining code needs requirements.txt alone.
+-r requirements.txt
+transformers>=5.12
+peft>=0.18
+accelerate>=1.10

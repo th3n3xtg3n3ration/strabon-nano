@@ -1,0 +1,161 @@
+{
+  "name": "smoke",
+  "about": "Proves every stage with a real teacher and a model already on this Mac. The student is far too small to be useful.",
+  "defaults": {
+    "teacher": {
+      "kind": "ollama",
+      "model": "hezarfen-qwen3-8b-16k",
+      "parallel": 1,
+      "context": 4096
+    },
+    "max_tokens": 300
+  },
+  "stages": {
+    "prompts": {
+      "kind": "prompts",
+      "minutes": 60,
+      "with": {
+        "chat": 10,
+        "code": 5,
+        "held_out": 0.2
+      }
+    },
+    "distill": {
+      "kind": "distill",
+      "minutes": 60,
+      "with": {
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ]
+      }
+    },
+    "sft": {
+      "kind": "sft",
+      "minutes": 60,
+      "with": {
+        "model": "emrecanacikgoz/hamza-small",
+        "data": [
+          "@distill/sft.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 1,
+        "precision": "fp32",
+        "max_length": 768,
+        "rank": 8
+      },
+      "gates": []
+    },
+    "constitution": {
+      "kind": "constitutional",
+      "minutes": 60,
+      "with": {
+        "model": "@sft/model",
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ]
+      }
+    },
+    "sft_cai": {
+      "kind": "sft",
+      "minutes": 60,
+      "with": {
+        "model": "@sft/model",
+        "data": [
+          "@constitution/sft.jsonl",
+          "@distill/sft.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 1,
+        "precision": "fp32",
+        "max_length": 768,
+        "rank": 8,
+        "epochs": 1,
+        "lr": 5e-05
+      }
+    },
+    "feedback": {
+      "kind": "ai_feedback",
+      "minutes": 60,
+      "with": {
+        "model": "@sft_cai/model",
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ],
+        "samples": 2
+      }
+    },
+    "reward": {
+      "kind": "reward",
+      "minutes": 60,
+      "with": {
+        "model": "@sft_cai/model",
+        "data": [
+          "@constitution/pairs.jsonl",
+          "@feedback/pairs.jsonl",
+          "data/human_pairs.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 1,
+        "precision": "fp32",
+        "max_length": 768,
+        "rank": 8
+      },
+      "gates": []
+    },
+    "dpo": {
+      "kind": "dpo",
+      "minutes": 60,
+      "with": {
+        "model": "@sft_cai/model",
+        "data": [
+          "@constitution/pairs.jsonl",
+          "@feedback/pairs.jsonl",
+          "data/human_pairs.jsonl"
+        ],
+        "batch": 2,
+        "accumulate": 1,
+        "precision": "fp32",
+        "max_length": 768,
+        "rank": 8,
+        "lr": 2e-05,
+        "epochs": 1
+      }
+    },
+    "grpo": {
+      "kind": "grpo",
+      "minutes": 60,
+      "with": {
+        "model": "@dpo/model",
+        "reward_model": "@reward/model",
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ],
+        "precision": "fp32",
+        "rank": 8,
+        "steps": 3,
+        "group": 2,
+        "batch": 1,
+        "accumulate": 1,
+        "max_new_tokens": 64
+      }
+    },
+    "evaluate": {
+      "kind": "evaluate",
+      "minutes": 60,
+      "with": {
+        "prompts": [
+          "@prompts/prompts.jsonl"
+        ],
+        "baseline": "sft",
+        "models": {
+          "base": "emrecanacikgoz/hamza-small",
+          "sft": "@sft/model",
+          "sft_cai": "@sft_cai/model",
+          "dpo": "@dpo/model",
+          "grpo": "@grpo/model"
+        }
+      },
+      "gates": []
+    }
+  }
+}

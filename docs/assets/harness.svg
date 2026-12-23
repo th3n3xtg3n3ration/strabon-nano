@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520" role="img" aria-labelledby="t d">
+  <title id="t">Harness bir koşuyu nasıl yürütür</title>
+  <desc id="d">Yapılandırma denetlenir ve planlanır. Plan kimliğiyle onaylanınca her aşama ayrı süreçte çalışır, sonucu anahtarıyla adlandırılan klasöre ve kaydı harness.db&#x27;ye yazılır. Kesilen koşu aynı komutla sürer.</desc>
+  <defs>
+    <marker id="head" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5B6475"/></marker>
+    <marker id="head-hot" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#E0764F"/></marker>
+    <style>
+      text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #16243F; }
+      .t { font-size: 28px; font-weight: 700; }
+      .lead { font-size: 15px; fill: #5B6475; }
+      .h { font-size: 15px; font-weight: 700; }
+      .c { font-size: 15px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+      .s { font-size: 13px; fill: #5B6475; }
+      .g { font-size: 13px; font-weight: 700; fill: #5B6475; letter-spacing: 1px; }
+      .l { font-size: 12px; fill: #5B6475; }
+      .card { fill: #FFFFFF; stroke: #D9D2C5; stroke-width: 1.5; }
+      .hot-card { fill: #FBE7DE; stroke: #E0764F; stroke-width: 1.5; }
+      .group { fill: #F4EFE6; stroke: none; }
+      .arrow { stroke: #5B6475; stroke-width: 2; stroke-linecap: round; fill: none; marker-end: url(#head); }
+      .hot { stroke: #E0764F; stroke-width: 2; stroke-linecap: round; fill: none; marker-end: url(#head-hot); }
+    </style>
+  </defs>
+  <rect width="1280" height="520" fill="#FBF8F3"/>
+  <text class="t" x="56" y="70">Harness bir koşuyu nasıl yürütür</text>
+  <text class="lead" x="56" y="102">Önce ne olacağını görürsünüz, sonra yalnızca gördüğünüz plan çalışır.</text>
+  <rect class="card" x="56" y="170" width="196" height="104" rx="12"/>
+  <text class="c" x="154" y="209" text-anchor="middle">configs/mac.json</text>
+  <text class="s" x="154" y="231" text-anchor="middle">aşamalar, ayarlar,</text>
+  <text class="s" x="154" y="249" text-anchor="middle">kapılar</text>
+  <rect class="card" x="300" y="170" width="180" height="104" rx="12"/>
+  <text class="c" x="390" y="209" text-anchor="middle">check</text>
+  <text class="s" x="390" y="231" text-anchor="middle">bütün hatalar</text>
+  <text class="s" x="390" y="249" text-anchor="middle">bir kerede</text>
+  <rect class="card" x="528" y="170" width="180" height="104" rx="12"/>
+  <text class="c" x="618" y="209" text-anchor="middle">plan</text>
+  <text class="s" x="618" y="231" text-anchor="middle">ne çalışacak, neden</text>
+  <text class="s" x="618" y="249" text-anchor="middle">plan kimliği</text>
+  <rect class="hot-card" x="756" y="170" width="180" height="104" rx="12"/>
+  <text class="h" x="846" y="218" text-anchor="middle">siz onaylarsınız</text>
+  <text class="s" x="846" y="240" text-anchor="middle">--approve &lt;kimlik&gt;</text>
+  <rect class="card" x="984" y="170" width="240" height="104" rx="12"/>
+  <text class="c" x="1104" y="209" text-anchor="middle">apply</text>
+  <text class="s" x="1104" y="231" text-anchor="middle">her aşama ayrı süreçte</text>
+  <text class="s" x="1104" y="249" text-anchor="middle">kapı tutmazsa durur</text>
+  <path class="arrow" d="M252 222 L294 222"/>
+  <path class="arrow" d="M480 222 L522 222"/>
+  <path class="arrow" d="M708 222 L750 222"/>
+  <path class="hot" d="M936 222 L978 222"/>
+  <rect class="card" x="840" y="356" width="184" height="88" rx="12"/>
+  <text class="c" x="932" y="396" text-anchor="middle">out/&lt;proje&gt;/</text>
+  <text class="s" x="932" y="418" text-anchor="middle">&lt;aşama&gt;/&lt;anahtar&gt;/</text>
+  <rect class="card" x="1056" y="356" width="168" height="88" rx="12"/>
+  <text class="c" x="1140" y="396" text-anchor="middle">harness.db</text>
+  <text class="s" x="1140" y="418" text-anchor="middle">ölçümler, olaylar</text>
+  <path class="arrow" d="M1060 274 L932 350"/>
+  <path class="arrow" d="M1140 274 L1140 350"/>
+  <text class="h" x="56" y="330" text-anchor="start">Anahtar = ayarlar + okunan dosyalar + bağlı aşamaların anahtarları</text>
+  <text class="s" x="56" y="358" text-anchor="start">Bir ayar değişince yalnızca o aşama ve ondan sonrakiler yeniden çalışır.</text>
+  <text class="s" x="56" y="384" text-anchor="start">Kesilen aşama, aynı apply komutuyla kaldığı yerden sürer.</text>
+  <text class="s" x="56" y="410" text-anchor="start">Model yalnızca --allow-download verildiğinde indirilir.</text>
+  <text class="s" x="56" y="436" text-anchor="start">STOP dosyası ya da harness stop, çalışan aşamayı temiz biçimde durdurur.</text>
+</svg>

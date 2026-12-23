@@ -1,0 +1,14 @@
+# `make lint` runs these rules. Lines stay under 100 characters.
+line-length = 100
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "B", "UP", "SIM"]
+ignore = [
+    "SIM108",   # a ternary is not always clearer than an if
+]
+
+[lint.per-file-ignores]
+# Files are opened for the whole run and closed in a finally block.
+"strabon/data.py" = ["SIM115"]
+"strabon/harness/runner.py" = ["SIM115"]

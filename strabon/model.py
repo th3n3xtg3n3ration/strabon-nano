@@ -40,13 +40,14 @@ def rope_tables(d_head: int, length: int, base: float, device, dtype=torch.float
     m * theta_i grows with position, and computing it in float32 costs several
     digits at long context lengths; the relative-position identity then holds
     only to about 1e-6 instead of 1e-15. The tables are built once, so the
-    extra precision is free.
+    extra precision is free. They are built on the CPU, since Apple GPUs have no
+    float64.
     """
-    exponents = torch.arange(0, d_head, 2, device=device, dtype=torch.float64) / d_head
+    exponents = torch.arange(0, d_head, 2, dtype=torch.float64) / d_head
     inv_freq = 1.0 / (base ** exponents)
-    positions = torch.arange(length, device=device, dtype=torch.float64)
+    positions = torch.arange(length, dtype=torch.float64)
     angles = torch.outer(positions, inv_freq)
-    return torch.cos(angles).to(dtype), torch.sin(angles).to(dtype)
+    return torch.cos(angles).to(device, dtype), torch.sin(angles).to(device, dtype)
 
 
 def _rotate_half(x: torch.Tensor) -> torch.Tensor:

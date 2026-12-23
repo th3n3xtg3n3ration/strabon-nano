@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" role="img" aria-labelledby="t d">
+  <title id="t">Eğitim sonrası hattı</title>
+  <desc id="d">prompts ve distill veri üretir, sft eğitir, constitution cevapları düzeltir, sft_cai eğitir, feedback tercih çiftleri üretir, reward, dpo ve grpo eğitir, evaluate ayrılmış isteklerle şampiyonu seçer.</desc>
+  <defs>
+    <marker id="head" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5B6475"/></marker>
+    <marker id="head-hot" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#E0764F"/></marker>
+    <style>
+      text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #16243F; }
+      .t { font-size: 28px; font-weight: 700; }
+      .lead { font-size: 15px; fill: #5B6475; }
+      .h { font-size: 15px; font-weight: 700; }
+      .c { font-size: 15px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+      .s { font-size: 13px; fill: #5B6475; }
+      .g { font-size: 13px; font-weight: 700; fill: #5B6475; letter-spacing: 1px; }
+      .l { font-size: 12px; fill: #5B6475; }
+      .card { fill: #FFFFFF; stroke: #D9D2C5; stroke-width: 1.5; }
+      .hot-card { fill: #FBE7DE; stroke: #E0764F; stroke-width: 1.5; }
+      .group { fill: #F4EFE6; stroke: none; }
+      .arrow { stroke: #5B6475; stroke-width: 2; stroke-linecap: round; fill: none; marker-end: url(#head); }
+      .hot { stroke: #E0764F; stroke-width: 2; stroke-linecap: round; fill: none; marker-end: url(#head-hot); }
+    </style>
+  </defs>
+  <rect width="1280" height="560" fill="#FBF8F3"/>
+  <text class="t" x="56" y="70">Eğitim sonrası hattı</text>
+  <text class="lead" x="56" y="102">Üst sırada öğretmen veri üretir, alt sırada öğrenci eğitilir. Son aşama şampiyonu seçer.</text>
+  <rect class="group" x="40" y="130" width="1200" height="150" rx="16"/>
+  <text class="g" x="58" y="156" text-anchor="start">ÖĞRETMEN VERİ ÜRETİR</text>
+  <rect class="group" x="40" y="300" width="1200" height="150" rx="16"/>
+  <text class="g" x="58" y="326" text-anchor="start">ÖĞRENCİ EĞİTİLİR</text>
+  <rect class="card" x="60" y="166" width="136" height="92" rx="12"/>
+  <text class="c" x="128" y="199" text-anchor="middle">prompts</text>
+  <text class="s" x="128" y="221" text-anchor="middle">istek ve kod görevi</text>
+  <text class="s" x="128" y="239" text-anchor="middle">testleriyle</text>
+  <rect class="card" x="210" y="166" width="136" height="92" rx="12"/>
+  <text class="c" x="278" y="199" text-anchor="middle">distill</text>
+  <text class="s" x="278" y="221" text-anchor="middle">öğretmen cevabı</text>
+  <text class="s" x="278" y="239" text-anchor="middle">kod testten geçer</text>
+  <rect class="card" x="210" y="336" width="136" height="92" rx="12"/>
+  <text class="c" x="278" y="369" text-anchor="middle">sft</text>
+  <text class="s" x="278" y="391" text-anchor="middle">yalnız cevap</text>
+  <text class="s" x="278" y="409" text-anchor="middle">eğitilir</text>
+  <rect class="card" x="360" y="336" width="136" height="92" rx="12" stroke-dasharray="6 5"/>
+  <text class="c" x="428" y="369" text-anchor="middle">gkd</text>
+  <text class="s" x="428" y="391" text-anchor="middle">logit damıtma</text>
+  <text class="s" x="428" y="409" text-anchor="middle">isteğe bağlı</text>
+  <rect class="card" x="360" y="166" width="136" height="92" rx="12"/>
+  <text class="c" x="428" y="199" text-anchor="middle">constitution</text>
+  <text class="s" x="428" y="221" text-anchor="middle">eleştir ve düzelt</text>
+  <text class="s" x="428" y="239" text-anchor="middle">anayasaya göre</text>
+  <rect class="card" x="510" y="336" width="136" height="92" rx="12"/>
+  <text class="c" x="578" y="369" text-anchor="middle">sft_cai</text>
+  <text class="s" x="578" y="391" text-anchor="middle">düzeltilmiş</text>
+  <text class="s" x="578" y="409" text-anchor="middle">cevaplarla</text>
+  <rect class="card" x="660" y="166" width="136" height="92" rx="12"/>
+  <text class="c" x="728" y="199" text-anchor="middle">feedback</text>
+  <text class="s" x="728" y="221" text-anchor="middle">RLAIF: iki sırada</text>
+  <text class="s" x="728" y="239" text-anchor="middle">hakem, kodda test</text>
+  <rect class="card" x="660" y="336" width="136" height="92" rx="12"/>
+  <text class="c" x="728" y="369" text-anchor="middle">reward</text>
+  <text class="s" x="728" y="391" text-anchor="middle">Bradley-Terry</text>
+  <text class="s" x="728" y="409" text-anchor="middle">ödül modeli</text>
+  <rect class="card" x="810" y="336" width="136" height="92" rx="12"/>
+  <text class="c" x="878" y="369" text-anchor="middle">dpo</text>
+  <text class="s" x="878" y="391" text-anchor="middle">tercih</text>
+  <text class="s" x="878" y="409" text-anchor="middle">eniyilemesi</text>
+  <rect class="card" x="960" y="336" width="136" height="92" rx="12"/>
+  <text class="c" x="1028" y="369" text-anchor="middle">grpo</text>
+  <text class="s" x="1028" y="391" text-anchor="middle">ödül: testler</text>
+  <text class="s" x="1028" y="409" text-anchor="middle">ve ödül modeli</text>
+  <rect class="hot-card" x="960" y="166" width="136" height="92" rx="12"/>
+  <text class="c" x="1028" y="199" text-anchor="middle">evaluate</text>
+  <text class="s" x="1028" y="221" text-anchor="middle">ayrılmış istekler</text>
+  <text class="s" x="1028" y="239" text-anchor="middle">güven aralığı</text>
+  <path class="arrow" d="M196 212 L204 212"/>
+  <path class="arrow" d="M278 258 L278 330"/>
+  <path class="arrow" d="M346 382 L354 382"/>
+  <path class="arrow" d="M346 356 L354 248"/>
+  <path class="arrow" d="M496 248 L540 330"/>
+  <path class="arrow" d="M646 356 L654 248"/>
+  <path class="arrow" d="M728 258 L728 330"/>
+  <path class="arrow" d="M796 248 L840 330"/>
+  <path class="arrow" d="M728 428 L728 440 L1000 440 L1000 434"/>
+  <path class="arrow" d="M946 382 L954 382"/>
+  <path class="hot" d="M1028 336 L1028 264"/>
+  <rect class="hot-card" x="1110" y="166" width="136" height="92" rx="12"/>
+  <text class="h" x="1178" y="199" text-anchor="middle">şampiyon</text>
+  <text class="s" x="1178" y="221" text-anchor="middle">sohbete</text>
+  <text class="s" x="1178" y="239" text-anchor="middle">açılır</text>
+  <path class="hot" d="M1096 212 L1104 212"/>
+  <text class="s" x="56" y="490" text-anchor="start">Ayrılmış istekler hiçbir eğitim aşamasına girmez. Kod başarısı sft&#x27;nin altına düşen aday, sohbette ne kadar iyi olursa olsun şampiyon olamaz.</text>
+  <text class="s" x="56" y="514" text-anchor="start">Kesik çerçeve: gkd, smoke ve GPU yapılandırmalarında vardır, mac yapılandırmasında yoktur.</text>
+</svg>

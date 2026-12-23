@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="470" viewBox="0 0 1280 470" role="img" aria-labelledby="t d">
+  <title id="t">Bir ileri geçiş</title>
+  <desc id="d">Gömme, L kez tekrarlanan blok (RMSNorm, dikkat, artık toplama, RMSNorm, SwiGLU, artık toplama), son RMSNorm ve gömmenin devriğiyle logitler.</desc>
+  <defs>
+    <marker id="head" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5B6475"/></marker>
+    <marker id="head-hot" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#E0764F"/></marker>
+    <style>
+      text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #16243F; }
+      .t { font-size: 28px; font-weight: 700; }
+      .lead { font-size: 15px; fill: #5B6475; }
+      .h { font-size: 15px; font-weight: 700; }
+      .c { font-size: 15px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+      .s { font-size: 13px; fill: #5B6475; }
+      .g { font-size: 13px; font-weight: 700; fill: #5B6475; letter-spacing: 1px; }
+      .l { font-size: 12px; fill: #5B6475; }
+      .card { fill: #FFFFFF; stroke: #D9D2C5; stroke-width: 1.5; }
+      .hot-card { fill: #FBE7DE; stroke: #E0764F; stroke-width: 1.5; }
+      .group { fill: #F4EFE6; stroke: none; }
+      .arrow { stroke: #5B6475; stroke-width: 2; stroke-linecap: round; fill: none; marker-end: url(#head); }
+      .hot { stroke: #E0764F; stroke-width: 2; stroke-linecap: round; fill: none; marker-end: url(#head-hot); }
+    </style>
+  </defs>
+  <rect width="1280" height="470" fill="#FBF8F3"/>
+  <text class="t" x="56" y="70">Bir ileri geçiş</text>
+  <text class="lead" x="56" y="102">Token kimlikleri vektöre döner, L blok boyunca işlenir ve yeniden sözlüğe izdüşürülür.</text>
+  <rect class="card" x="56" y="210" width="120" height="96" rx="12"/>
+  <text class="c" x="116" y="254" text-anchor="middle">x</text>
+  <text class="s" x="116" y="276" text-anchor="middle">token kimlikleri</text>
+  <rect class="card" x="208" y="210" width="124" height="96" rx="12"/>
+  <text class="h" x="270" y="254" text-anchor="middle">Gömme E</text>
+  <text class="s" x="270" y="276" text-anchor="middle">V × d matris</text>
+  <rect class="group" x="364" y="132" width="632" height="252" rx="16"/>
+  <text class="g" x="382" y="158" text-anchor="start">× L BLOK</text>
+  <rect class="card" x="400" y="210" width="92" height="96" rx="12"/>
+  <text class="h" x="446" y="263" text-anchor="middle">RMSNorm</text>
+  <rect class="hot-card" x="516" y="210" width="132" height="96" rx="12"/>
+  <text class="h" x="582" y="245" text-anchor="middle">Dikkat</text>
+  <text class="s" x="582" y="267" text-anchor="middle">nedensel maske</text>
+  <text class="s" x="582" y="285" text-anchor="middle">RoPE, GQA</text>
+  <circle class="card" cx="686" cy="258" r="14"/>
+  <text class="h" x="686" y="264" text-anchor="middle">+</text>
+  <rect class="card" x="724" y="210" width="92" height="96" rx="12"/>
+  <text class="h" x="770" y="263" text-anchor="middle">RMSNorm</text>
+  <rect class="card" x="840" y="210" width="104" height="96" rx="12"/>
+  <text class="h" x="892" y="254" text-anchor="middle">SwiGLU</text>
+  <text class="s" x="892" y="276" text-anchor="middle">f = 8d/3</text>
+  <circle class="card" cx="968" cy="258" r="14"/>
+  <text class="h" x="968" y="264" text-anchor="middle">+</text>
+  <rect class="card" x="1024" y="210" width="96" height="96" rx="12"/>
+  <text class="h" x="1072" y="263" text-anchor="middle">RMSNorm</text>
+  <rect class="card" x="1144" y="210" width="96" height="96" rx="12"/>
+  <text class="h" x="1192" y="254" text-anchor="middle">Eᵀ</text>
+  <text class="s" x="1192" y="276" text-anchor="middle">bağlı ağırlık</text>
+  <path class="arrow" d="M176 258 L202 258"/>
+  <path class="arrow" d="M332 258 L394 258"/>
+  <path class="arrow" d="M492 258 L510 258"/>
+  <path class="arrow" d="M648 258 L666 258"/>
+  <path class="arrow" d="M700 258 L718 258"/>
+  <path class="arrow" d="M816 258 L834 258"/>
+  <path class="arrow" d="M944 258 L948 258"/>
+  <path class="arrow" d="M982 258 L1018 258"/>
+  <path class="arrow" d="M1120 258 L1138 258"/>
+  <path class="arrow" d="M380 258 L380 172 L686 172 L686 238"/>
+  <text class="l" x="533" y="164" text-anchor="middle">artık yol</text>
+  <path class="arrow" d="M710 258 L710 352 L968 352 L968 278"/>
+  <text class="l" x="839" y="344" text-anchor="middle">artık yol</text>
+  <text class="l" x="1192" y="336" text-anchor="middle">logitler z</text>
+  <text class="s" x="56" y="428" text-anchor="start">Normalizasyon her alt katmandan önce gelir (ön-norm). Artık yol bu yüzden normalizasyona uğramaz ve derin ağ kararlı eğitilir. Ayrıntılar 2. bölümde.</text>
+</svg>

@@ -1,0 +1,3 @@
+# What `make check` needs: every suite, the linter and the docs check.
+-r requirements-align.txt
+ruff>=0.15
