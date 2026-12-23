@@ -32,12 +32,47 @@ from .data import BinaryLoader
 from .model import Strabon
 
 
+def kernels_available(major: int, minor: int, built_for: list[str]) -> bool:
+    """
+    Whether a PyTorch build listing `built_for` runs on a card of this capability.
+
+    Code built for sm_XY also runs on sm_XZ with Z >= Y, so an L4 or RTX 4090
+    (sm_89) runs the sm_86 kernels of a wheel that never lists sm_89. A
+    compute_XY entry is PTX, which the driver compiles for any newer card.
+    """
+    for entry in built_for:
+        kind, _, number = entry.partition("_")
+        if not number.isdigit():
+            continue
+        built = (int(number[:-1]), int(number[-1]))
+        if kind == "sm" and built[0] == major and built[1] <= minor:
+            return True
+        if kind == "compute" and built <= (major, minor):
+            return True
+    return False
+
+
 def setup_device(requested_precision: str):
     if torch.cuda.is_available():
         device, name = "cuda", torch.cuda.get_device_name(0)
-        # is_bf16_supported() is also true where bf16 is only emulated. The
-        # hardware units for it start with compute capability 8.0 (Ampere).
-        has_bf16 = torch.cuda.get_device_capability(0)[0] >= 8
+        major, minor = torch.cuda.get_device_capability(0)
+        arch, built_for = f"sm_{major}{minor}", torch.cuda.get_arch_list()
+
+        # A PyTorch wheel ships kernels only for the architectures it was
+        # compiled against. On an unlisted card every CUDA op dies with
+        # "no kernel image is available for execution on the device", but only
+        # at the first launch, which can be far into a run. Fail early here.
+        if built_for and not kernels_available(major, minor, built_for):
+            raise SystemExit(
+                f"[env] {name} is compute capability {arch}; this PyTorch build "
+                f"only carries kernels for {' '.join(built_for)}.\n"
+                f"      Kaggle: Settings > Accelerator > GPU T4 x2 ({arch}).\n"
+                f"      Elsewhere: install a wheel compiled for {arch}."
+            )
+
+        # Runtime checks can report True on pre-Ampere cards, but hardware bf16
+        # tensor cores start at sm_80.
+        has_bf16 = major >= 8
     elif torch.backends.mps.is_available():
         device, name, has_bf16 = "mps", "Apple GPU", False
     else:
@@ -303,6 +338,8 @@ def train(model_cfg: ModelConfig, cfg: TrainConfig,
     for name in ("last.pt", "best.pt") if final_is_best else ("last.pt",):
         _save(out_dir / name, raw_model, optimizer, last_step,
               model_cfg, cfg, final_val, best_val, scaler, data_state)
+    if final_is_best and val_loader:
+        print(f"  >> final model is the best (val {final_val:.4f}), best.pt updated", flush=True)
 
     elapsed = time.time() - started
     print(f"\n[done] {elapsed / 60:.1f} minutes, "

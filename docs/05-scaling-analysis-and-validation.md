@@ -194,14 +194,14 @@ Makine öğrenmesi kodundaki hatalar tipik olarak **sessizdir**: program çökme
 ve kayıp yine düşer, ancak model yanlış bir şey öğrenir. Bu nedenle sınamalar
 "çalışıyor mu" yerine **sağlanması gereken özellikleri** denetler.
 
-Ön eğitimin 43 sınamasının tamamı çevrimdışı çalışır; veri kümesi veya ağ
+Ön eğitimin 45 sınamasının tamamı çevrimdışı çalışır; veri kümesi veya ağ
 erişimi gerektirmez.
 
 ```
 python -m tests.test_model       10 sınama
 python -m tests.test_tokenizer    7 sınama
 python -m tests.test_data        16 sınama
-python -m tests.test_train       10 sınama
+python -m tests.test_train       12 sınama
 ```
 
 `make -j4 check` bunları, eğitim sonrası hattın sınamalarını ve belgelerin

@@ -41,6 +41,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Checkpoints are written whole or not at all, and are loaded without running
   pickled code
 - bf16 is chosen only where the GPU has hardware for it
+- The GPU check from main refused L4 and RTX 4090 cards (sm_89), which run the
+  sm_86 kernels every wheel carries
 - Post-training training steps no longer compute logits for the prompt, which
   with gradient checkpointing on Apple GPUs halved the memory of a DPO step
 - The harness could miss stage kinds when a module had been imported first,

@@ -101,6 +101,14 @@ def main() -> int:
               not optimizer.state_dict()["state"]
               and all(torch.equal(a, b) for a, b in zip(weights, model.parameters(), strict=True)))
 
+        wheel = ["sm_50", "sm_60", "sm_70", "sm_75", "sm_80", "sm_86", "sm_90"]
+        check("a GPU check accepts cards the wheel covers without naming them",
+              training.kernels_available(8, 9, wheel) and training.kernels_available(7, 5, wheel)
+              and training.kernels_available(12, 0, wheel + ["compute_90"]))
+        check("a GPU check refuses cards the wheel cannot run",
+              not training.kernels_available(12, 0, wheel)
+              and not training.kernels_available(3, 7, wheel))
+
         schedule = TrainConfig(lr=1.0, warmup_steps=10, total_steps=100)
         check("the schedule warms up, peaks and decays to its floor",
               math.isclose(training.learning_rate(9, schedule), 1.0)

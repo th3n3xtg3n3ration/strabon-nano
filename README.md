@@ -37,6 +37,7 @@ Kaggle gives 30 free GPU hours a week. In a new notebook, set **Accelerator:
 GPU T4 x2** and **Internet: On**, then run:
 
 ```python
+!rm -rf strabon-nano
 !git clone https://github.com/th3n3xtg3n3ration/strabon-nano.git
 %cd strabon-nano
 !pip install -q -r requirements.txt
@@ -173,7 +174,7 @@ make hooks          # run it before every push
 | `test_model` | 10 | initial loss of `ln V`, causality, overfitting one batch, RoPE norms |
 | `test_tokenizer` | 7 | BPE training, the apostrophe rule, `%TR` |
 | `test_data` | 16 | filters, deduplication, binary encoding |
-| `test_train` | 10 | exact resume, `best.pt` kept, a benchmark that changes nothing |
+| `test_train` | 12 | exact resume, `best.pt` kept, a benchmark that changes nothing |
 | `test_harness` | 25 | plans, keys, gates, resume, refusals |
 | `test_align` | 34 | losses against hand calculations, the sandbox, quality rules |
 | `test_pipeline` | 9 | every post-training stage end to end |
