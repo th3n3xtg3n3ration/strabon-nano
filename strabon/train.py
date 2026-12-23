@@ -9,12 +9,14 @@ really takes one hour and the schedule is never cut short.
 Hardware handling is automatic:
   Ampere and newer (A100, RTX 30/40, L4)  bf16, no gradient scaler needed
   Turing and older (T4, P100, RTX 20)     fp16 with a gradient scaler
+  Apple GPU (MPS)                         fp32, small presets
   no GPU                                  fp32 on CPU, smoke tests only
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import time
@@ -33,11 +35,15 @@ from .model import Strabon
 def setup_device(requested_precision: str):
     if torch.cuda.is_available():
         device, name = "cuda", torch.cuda.get_device_name(0)
-        has_bf16 = torch.cuda.is_bf16_supported()
+        # is_bf16_supported() is also true where bf16 is only emulated. The
+        # hardware units for it start with compute capability 8.0 (Ampere).
+        has_bf16 = torch.cuda.get_device_capability(0)[0] >= 8
+    elif torch.backends.mps.is_available():
+        device, name, has_bf16 = "mps", "Apple GPU", False
     else:
         device, name, has_bf16 = "cpu", "CPU", False
 
-    if device == "cpu":
+    if device != "cuda":
         precision = "fp32"
     elif requested_precision == "bf16" and not has_bf16:
         precision = "fp16"
@@ -46,7 +52,7 @@ def setup_device(requested_precision: str):
         precision = requested_precision
 
     dtype = {"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": torch.float32}[precision]
-    autocast = (nullcontext() if device == "cpu"
+    autocast = (nullcontext() if device != "cuda"
                 else torch.autocast(device_type="cuda", dtype=dtype))
     print(f"[env] device={name} precision={precision}", flush=True)
     return device, precision, autocast
@@ -66,6 +72,7 @@ def learning_rate(step: int, cfg: TrainConfig) -> float:
 @torch.no_grad()
 def evaluate(model, loader, device: str, autocast, steps: int) -> float:
     model.eval()
+    loader.reset()          # the same batches every time, so losses can be compared
     total = 0.0
     for _ in range(steps):
         x, y = loader.next_batch(device)
@@ -86,6 +93,8 @@ def _benchmark_step_time(model, loader, optimizer, scaler, autocast,
     measuring must not disturb what it measures.
     """
     saved = [group["lr"] for group in optimizer.param_groups]
+    # The moment estimates change even at zero learning rate, so keep them too.
+    saved_state = copy.deepcopy(optimizer.state_dict())
     for group in optimizer.param_groups:
         group["lr"] = 0.0
 
@@ -110,13 +119,17 @@ def _benchmark_step_time(model, loader, optimizer, scaler, autocast,
         torch.cuda.synchronize()
     elapsed = time.time() - started
 
+    optimizer.load_state_dict(saved_state)
     for group, lr in zip(optimizer.param_groups, saved):
         group["lr"] = lr
     return elapsed / steps
 
 
 def _save(path: Path, model, optimizer, step: int,
-          model_cfg: ModelConfig, train_cfg: TrainConfig, val_loss: float) -> None:
+          model_cfg: ModelConfig, train_cfg: TrainConfig, val_loss: float,
+          best_val: float, scaler, data_state: dict) -> None:
+    # Written beside the target and moved over it, so a crash never leaves half a file.
+    temporary = path.with_suffix(".tmp")
     torch.save({
         "model": model.state_dict(),
         "optimizer": optimizer.state_dict(),
@@ -124,7 +137,11 @@ def _save(path: Path, model, optimizer, step: int,
         "model_config": asdict(model_cfg),
         "train_config": asdict(train_cfg),
         "val_loss": val_loss,
-    }, path)
+        "best_val": best_val,
+        "scaler": scaler.state_dict(),
+        "loader": data_state,
+    }, temporary)
+    temporary.replace(path)
     print(f"  >> saved {path}", flush=True)
 
 
@@ -163,12 +180,20 @@ def train(model_cfg: ModelConfig, cfg: TrainConfig,
                                           (cfg.beta1, cfg.beta2), device)
     scaler = torch.amp.GradScaler("cuda", enabled=(precision == "fp16"))
 
-    start_step = 0
+    start_step, best_val = 0, float("inf")
     if resume:
-        checkpoint = torch.load(resume, map_location=device, weights_only=False)
+        checkpoint = torch.load(resume, map_location=device, weights_only=True)
         model.load_state_dict(checkpoint["model"])
         optimizer.load_state_dict(checkpoint["optimizer"])
         start_step = checkpoint["step"] + 1
+        # Checkpoints from before these fields existed can still be resumed.
+        best_val = checkpoint.get("best_val", checkpoint.get("val_loss", best_val))
+        if math.isnan(best_val):
+            best_val = float("inf")
+        if checkpoint.get("scaler"):
+            scaler.load_state_dict(checkpoint["scaler"])
+        if checkpoint.get("loader"):
+            train_loader.rng.bit_generator.state = checkpoint["loader"]
         print(f"[resume] continuing from step {start_step}", flush=True)
 
     raw_model = model
@@ -186,10 +211,11 @@ def train(model_cfg: ModelConfig, cfg: TrainConfig,
         step_time = _benchmark_step_time(model, train_loader, optimizer, scaler,
                                          autocast, device, cfg, steps=15)
         overhead = 0.93                                # leave room for eval and saves
-        cfg.total_steps = max(50, int(minutes * 60 * overhead / step_time))
+        budget_steps = max(50, int(minutes * 60 * overhead / step_time))
+        cfg.total_steps = start_step + budget_steps    # a resumed run gets its full budget
         cfg.warmup_steps = max(20, int(0.03 * cfg.total_steps))
-        budget_tokens = cfg.total_steps * tokens_per_step
-        print(f"[budget] {step_time * 1000:.0f} ms/step -> {cfg.total_steps:,} steps, "
+        budget_tokens = budget_steps * tokens_per_step
+        print(f"[budget] {step_time * 1000:.0f} ms/step -> {budget_steps:,} steps, "
               f"{budget_tokens / 1e6:.0f}M tokens "
               f"({budget_tokens / max(1, raw_model.param_count()):.1f} tokens/param)",
               flush=True)
@@ -210,7 +236,8 @@ def train(model_cfg: ModelConfig, cfg: TrainConfig,
     # ---- main loop
     print(f"[train] starting {cfg.total_steps:,} steps", flush=True)
     started = time.time()
-    best_val = float("inf")
+    # The state from before the batch that is fetched ahead: a resumed run draws it again.
+    data_state = train_loader.rng.bit_generator.state
     x, y = train_loader.next_batch(device)
 
     for step in range(start_step, cfg.total_steps):
@@ -219,10 +246,13 @@ def train(model_cfg: ModelConfig, cfg: TrainConfig,
             group["lr"] = lr
 
         step_started = time.time()
+        step_loss = 0.0
         for _ in range(cfg.grad_accum):
             with autocast:
                 _, loss = model(x, y)
                 loss = loss / cfg.grad_accum
+            step_loss = step_loss + loss.detach()        # the mean over all micro-batches
+            data_state = train_loader.rng.bit_generator.state
             x, y = train_loader.next_batch(device)   # prefetch the next micro-batch
             scaler.scale(loss).backward()
 
@@ -241,11 +271,11 @@ def train(model_cfg: ModelConfig, cfg: TrainConfig,
             elapsed = time.time() - started
             remaining = (cfg.total_steps - step - 1) * step_time
             print(f"step {step:>6,}/{cfg.total_steps:,} | "
-                  f"loss {loss.item() * cfg.grad_accum:.4f} | lr {lr:.2e} | "
+                  f"loss {float(step_loss):.4f} | lr {lr:.2e} | "
                   f"{throughput / 1e3:.0f}K tok/s | "
                   f"{elapsed / 60:.1f}m elapsed, {remaining / 60:.1f}m left", flush=True)
             if run:
-                run.log({"loss": loss.item() * cfg.grad_accum, "lr": lr,
+                run.log({"loss": float(step_loss), "lr": lr,
                          "tokens_per_second": throughput}, step=step)
 
         if val_loader and step > 0 and step % cfg.eval_every == 0:
@@ -257,16 +287,22 @@ def train(model_cfg: ModelConfig, cfg: TrainConfig,
             if val_loss < best_val:
                 best_val = val_loss
                 _save(out_dir / "best.pt", raw_model, optimizer, step,
-                      model_cfg, cfg, val_loss)
+                      model_cfg, cfg, val_loss, best_val, scaler, data_state)
 
         if step > 0 and step % cfg.save_every == 0:
             _save(out_dir / "last.pt", raw_model, optimizer, step,
-                  model_cfg, cfg, best_val)
+                  model_cfg, cfg, best_val, best_val, scaler, data_state)
 
     final_val = (evaluate(model, val_loader, device, autocast, cfg.eval_steps)
                  if val_loader else float("nan"))
-    _save(out_dir / "last.pt", raw_model, optimizer, cfg.total_steps - 1,
-          model_cfg, cfg, final_val)
+    # The loop only looks every eval_every steps, so the finished model has not
+    # been a candidate for best.pt yet. Without a validation set it is the best.
+    final_is_best = not val_loader or final_val < best_val
+    best_val = min(best_val, final_val) if val_loader else best_val
+    last_step = max(start_step, cfg.total_steps) - 1
+    for name in ("last.pt", "best.pt") if final_is_best else ("last.pt",):
+        _save(out_dir / name, raw_model, optimizer, last_step,
+              model_cfg, cfg, final_val, best_val, scaler, data_state)
 
     elapsed = time.time() - started
     print(f"\n[done] {elapsed / 60:.1f} minutes, "

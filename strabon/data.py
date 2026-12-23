@@ -220,17 +220,23 @@ class BinaryLoader:
         self.tokens = np.memmap(path, dtype=np.dtype(dtype), mode="r")
         self.context = context
         self.batch_size = batch_size
-        self.rng = np.random.default_rng(seed)
+        self.seed = seed
+        self.reset()
         if len(self.tokens) < context + 1:
             raise ValueError(f"{path}: {len(self.tokens)} tokens, need at least {context + 1}")
 
     def __len__(self) -> int:
         return len(self.tokens)
 
+    def reset(self) -> None:
+        """Start the sequence of batches over, so two evaluations see the same data."""
+        self.rng = np.random.default_rng(self.seed)
+
     def next_batch(self, device: str):
         import torch
 
-        starts = self.rng.integers(0, len(self.tokens) - self.context - 1,
+        # The upper bound is exclusive: the last window ends on the last token.
+        starts = self.rng.integers(0, len(self.tokens) - self.context,
                                    size=self.batch_size)
         x = np.stack([self.tokens[i: i + self.context] for i in starts]).astype(np.int64)
         y = np.stack([self.tokens[i + 1: i + 1 + self.context] for i in starts]).astype(np.int64)

@@ -12,7 +12,7 @@ from .model import Strabon
 
 
 def load_checkpoint(path: str | Path, device: str = "cuda"):
-    checkpoint = torch.load(path, map_location=device, weights_only=False)
+    checkpoint = torch.load(path, map_location=device, weights_only=True)
     config = ModelConfig(**checkpoint["model_config"])
     model = Strabon(config).to(device)
     # Strip the prefix torch.compile adds to parameter names.
@@ -37,7 +37,8 @@ def main() -> None:
 
     from tokenizers import Tokenizer
 
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = ("cuda" if torch.cuda.is_available()
+              else "mps" if torch.backends.mps.is_available() else "cpu")
     torch.manual_seed(args.seed)
 
     model, config, checkpoint = load_checkpoint(args.checkpoint, device)
