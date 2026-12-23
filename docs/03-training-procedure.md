@@ -4,14 +4,18 @@
 
 # 3. Eğitim yordamı
 
-Eğitim, §1.3'teki $\mathcal{L}(\theta)$'yi enküçültmektir. Bu bölüm kullanılan
-eniyileyiciyi, çizelgeyi ve sayısal uygulamayı tanımlar.
+Eğitim, §1.3'teki kaybı adım adım düşürmektir. Her adımda model bir yığın metin
+okur, ne kadar yanıldığını ölçer ve parametrelerini biraz düzeltir. Bu bölüm
+düzeltmenin nasıl yapıldığını, adımların ne kadar büyük olduğunu ve hesabın
+sınırlı bellekle nasıl yürütüldüğünü anlatır.
 
 ![Ön eğitim hattı](assets/pretraining.svg)
 
 ---
 
 ## 3.1 Eniyileyici: AdamW
+
+Eniyileyici, gradyana bakıp her parametrenin ne kadar değişeceğine karar verir.
 
 Düz gradyan inişi ($\theta \leftarrow \theta - \eta g$) dil modeli eğitiminde
 kullanılmaz: parametrelerin gradyan büyüklükleri mertebeler arası farklılık
@@ -86,7 +90,10 @@ normalizasyonun ölçeğini bozar. Kod bu ayrımı `configure_optimizer` içinde
 
 ## 3.2 Öğrenme oranı çizelgesi
 
-$\eta$ sabit tutulmaz. Kullanılan çizelge doğrusal ısınma ve kosinüs sönümün
+Öğrenme oranı $\eta$, adımların büyüklüğüdür. Eğitim küçük adımlarla başlar,
+hızla en büyük değere çıkar, sonra yavaşça küçülür.
+
+Kullanılan çizelge doğrusal ısınma ve kosinüs sönümün
 birleşimidir. $S_w$ ısınma adımı, $S$ toplam adım sayısı olmak üzere
 (bağlam uzunluğu $T$ ile karışmaması için ayrı sembol kullanılmıştır):
 
@@ -195,6 +202,9 @@ pencereleri alınır. $y$, $x$'in bir konum kaydırılmış hâlidir — §1.2'd
 
 ## 3.6 Karma hassasiyet
 
+Sayıları daha az bitle tutmak eğitimi hızlandırır ve bellekten tasarruf eder.
+Bedeli, çok küçük veya çok büyük sayıların kaybolabilmesidir.
+
 Kayan noktalı biçimlerin bit dağılımı:
 
 | Biçim | İşaret | Üs | Mantis | Yaklaşık aralık |
@@ -211,15 +221,15 @@ hassasiyet değil aralıktır.
 $10^{-7}$ mertebesindedir ve fp16'nın alt sınırının altına düşerek **sıfıra
 yuvarlanır**. Bu, o parametrelerin hiç güncellenmemesi demektir.
 
-Çözüm, kaybı bir $S$ çarpanıyla ölçeklemektir. Zincir kuralı doğrusal olduğu
-için tüm gradyanlar $S$ katına çıkar ve temsil edilebilir aralığa taşınır:
+Çözüm, kaybı bir $\kappa$ çarpanıyla ölçeklemektir. Zincir kuralı doğrusal olduğu
+için tüm gradyanlar $\kappa$ katına çıkar ve temsil edilebilir aralığa taşınır:
 
 $$
-\tilde{g} = \nabla(S \cdot \mathcal{L}) = S \cdot \nabla \mathcal{L}
+\tilde{g} = \nabla(\kappa \cdot \mathcal{L}) = \kappa \cdot \nabla \mathcal{L}
 $$
 
-Eniyileyici adımından önce ölçek geri alınır. `torch.amp.GradScaler` $S$'yi
-dinamik ayarlar: taşma (`inf`/`NaN`) görülürse adımı atlar ve $S$'yi yarıya
+Eniyileyici adımından önce ölçek geri alınır. `torch.amp.GradScaler` $\kappa$'yı
+dinamik ayarlar: taşma (`inf`/`NaN`) görülürse adımı atlar ve $\kappa$'yı yarıya
 indirir; belirli sayıda temiz adımdan sonra artırır.
 
 **bf16'da ölçekleyiciye gerek yoktur** — aralık zaten yeterlidir. Kod donanımı
@@ -272,8 +282,8 @@ $$
 \theta_t = \theta_{t-1} - 0 \cdot (\cdots) = \theta_{t-1}
 $$
 
-olur; ağırlık sönümü de $\eta$ ile çarpıldığından o da etkisizdir. Parametreler
-kımıldamaz.
+olur. Ağırlık sönümü de $\eta$ ile çarpıldığından etkisizdir. Parametreler
+değişmez.
 
 **Eniyileyici durumu.** Parametreler değişmese de AdamW'nin iç durumu
 ilerlerdi: $m_t$, $v_t$ momentleri güncellenir ve adım sayacı $t$ artar.
@@ -294,7 +304,8 @@ $\log 4096 = 8{,}3178$. §1.3'teki gösterge bu hatayı doğrudan yakaladı.
 
 ## 3.8 Kontrol noktaları ve doğrulama
 
-Doğrulama kümesi, belgelerin `val_fraction = 0,0005` oranıyla ($\approx$ 1/2000) ayrılmasıyla oluşturulur ve eğitimde hiç kullanılmaz.
+Belgelerin yaklaşık 2.000'de biri doğrulama için ayrılır (`val_fraction = 0,0005`)
+ve eğitimde hiç kullanılmaz.
 `eval_every` adımda bir, `eval_steps` yığın üzerinde ortalama kayıp hesaplanır.
 
 İki kontrol noktası tutulur:

@@ -36,8 +36,9 @@ derin ağlarda eğitimi belirgin biçimde kararlı kılar.
 
 ## 2.1 Gömme katmanı
 
-Token kimlikleri ayrık simgelerdir; üzerlerinde aritmetik tanımlı değildir.
-Gömme matrisi $E \in \mathbb{R}^{V \times d}$ her token'a bir yoğun vektör atar:
+Token kimlikleri yalnızca birer etikettir: 7 numaralı token, 14 numaralının
+yarısı değildir. Modelin hesap yapabilmesi için her token bir sayı dizisine
+çevrilir. Gömme matrisi $E \in \mathbb{R}^{V \times d}$ her token'a bir yoğun vektör atar:
 
 $$
 h^{(0)}_t = E[x_t] \in \mathbb{R}^{d}
@@ -45,10 +46,10 @@ $$
 
 $E$ öğrenilen bir parametredir; $\mathcal{N}(0, 0{,}02^2)$ ile ilklenir.
 
-**Sonuç.** Eğitim ilerledikçe dağılımsal olarak benzer token'lar $E$ uzayında
-birbirine yakınsar. Bu, hedeflenmiş bir kısıt değil, amaç fonksiyonunun
-dolaylı sonucudur: benzer bağlamlarda geçen token'lar benzer koşullu dağılımlar
-üretmelidir, bu da benzer temsilleri gerektirir.
+**Sonuç.** Eğitim ilerledikçe benzer yerlerde geçen token'ların vektörleri
+birbirine yaklaşır. Bunu ayrıca istemeyiz, kendiliğinden olur: benzer
+bağlamlarda geçen token'lardan sonra benzer token'lar gelir, model de onlar için
+benzer vektörler öğrenir.
 
 ---
 
@@ -68,10 +69,10 @@ $g \in \mathbb{R}^{d}$ öğrenilen kazanç vektörüdür, $\varepsilon = 10^{-5}
 $(x-\mu)/\sigma \odot g + b$. RMSNorm ortalama çıkarmaz ve kaydırma (bias)
 kullanmaz; yalnızca karekök-ortalama-kare ile ölçekler.
 
-**Gerekçe.** Zhang ve Sennrich (2019), normalizasyonun yararının ölçek
-değişmezliğinden geldiğini, ortalama merkezlemenin katkısının ihmal edilebilir
-olduğunu gösterdi. RMSNorm iki parametre grubundan birini ve bir geçişi ortadan
-kaldırır; kalite kaybı ölçülmemiştir. Llama, Gemma ve Qwen aileleri bu nedenle
+**Gerekçe.** Zhang ve Sennrich (2019), normalizasyonun asıl yararının ölçeği
+sabitlemekten geldiğini, ortalamayı çıkarmanın gerekli olmadığını öne sürdü.
+Deneylerinde RMSNorm, LayerNorm'a yakın kaliteyi daha kısa sürede verdi. Daha az
+parametresi ve daha az işlemi vardır. Llama, Gemma ve Qwen aileleri bu nedenle
 RMSNorm kullanır.
 
 **Uygulama notu.** Karma hassasiyet (§3.6) altında karekök ve bölme fp32'de
@@ -81,7 +82,12 @@ yapılır; fp16'da $\sum x_i^2$ toplamı kolayca taşar.
 
 ## 2.3 Ölçekli nokta-çarpım dikkati
 
-Her konum, geçmiş konumlardan bilgi toplar. Girdi $X \in \mathbb{R}^{T \times d}$
+Bir sözcüğün anlamı çoğu zaman öncekilere bağlıdır. Dikkat, her konumun geçmiş
+konumlardan işine yarayan bilgiyi toplamasını sağlar. Her konum bir soru sorar
+($Q$), her geçmiş konum bir etiket ($K$) ve bir içerik ($V$) sunar. Soruyla
+etiket ne kadar uyuşursa o içerikten o kadar çok alınır.
+
+Girdi $X \in \mathbb{R}^{T \times d}$
 üç doğrusal izdüşümden geçirilir:
 
 $$
@@ -156,6 +162,8 @@ başlıkların farklı ilişki türlerine uzmanlaşabilmesidir. `nano-10m`'de $H
 ---
 
 ## 2.4 Gruplanmış sorgu dikkati (GQA)
+
+GQA, metin üretirken harcanan belleği azaltır.
 
 Çözümleme sırasında geçmiş konumların $K$ ve $V$ değerleri yeniden
 hesaplanmamak üzere saklanır (KV önbelleği). Bellek maliyeti:
@@ -312,7 +320,7 @@ $$
 $$
 
 Birim matris terimi, gradyanın $L$ katman boyunca çarpımlarla sönmesini önleyen
-doğrudan bir yol açar. Bu olmadan derin ağlar eğitilemez.
+doğrudan bir yol açar. Bu yol olmadan derin ağları eğitmek çok zordur.
 
 ### Ölçek sorunu ve $1/\sqrt{2L}$
 
@@ -335,7 +343,9 @@ tanıtılan bu düzeltme kodda `model.py` içinde yalnızca `wo.weight` ve
 
 ## 2.8 Ağırlık bağlama
 
-Çıkış katmanı ayrı bir matris kullanmaz; gömme matrisinin devriği alınır:
+Model token'ları vektöre çevirmek ve vektörden token'a dönmek için aynı tabloyu
+kullanır. Çıkış katmanının ayrı bir matrisi yoktur, gömme matrisinin devriği
+alınır:
 
 $$
 z = \mathrm{Norm}(h^{(L)})\, E^{\top}
@@ -371,9 +381,9 @@ payı `nano-25m`'inkinden yüksektir çünkü sözlük de büyütülmüştür.
 ## 2.9 Kaydırma terimlerinin (bias) kaldırılması
 
 Hiçbir doğrusal katmanda kaydırma terimi kullanılmaz. Ön-norm mimarisinde
-RMSNorm'un öğrenilen kazancı zaten bir serbestlik derecesi sağlar; kaydırma
-terimlerinin ek katkısı büyük ölçekli çalışmalarda ölçülememiştir (Chowdhery
-ve ark., 2022). Parametre ve bellek trafiği tasarrufu sağlar.
+RMSNorm'un öğrenilen kazancı zaten bir serbestlik derecesi sağlar. Kaydırma
+terimlerini çıkarmak parametre ve bellek trafiğinden tasarruf eder. PaLM de
+kaydırma terimi kullanmaz (Chowdhery ve ark., 2022).
 
 ---
 
