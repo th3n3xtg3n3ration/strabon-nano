@@ -45,8 +45,10 @@ def _reply(prompt: str, seed: int, schema: dict | None):
             "bugün öğrendiğim ilginç gerçekleri")]}
     if "cozum" in fields:
         n = seed + 2
-        return {"gorev": f"carp_{n} adlı fonksiyonu yaz: verilen x sayısını {n} ile çarpıp döndürsün. "
-                         + ["Liste", "Sözlük", "Küme", "Metin", "Dosya", "Sayı"][seed % 6] * (seed + 1),
+        return {"gorev": f"carp_{n} adlı fonksiyonu yaz: verilen x sayısını {n} ile "
+                         "çarpıp döndürsün. "
+                         + ["Liste", "Sözlük", "Küme", "Metin", "Dosya", "Sayı"][seed % 6]
+                         * (seed + 1),
                 "fonksiyon": f"carp_{n}", "cozum": f"def carp_{n}(x):\n    return x * {n}",
                 "testler": [f"assert carp_{n}({i}) == {i * n}" for i in (1, 2, 3, 5)]}
     if "sorun_var" in fields:

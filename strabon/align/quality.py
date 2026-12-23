@@ -23,7 +23,8 @@ def code_blocks(text: str) -> list[str]:
 
 def python_code(text: str) -> str:
     """The longest Python block, or the whole text when it has no code fence."""
-    blocks = [b for lang, b in _FENCE.findall(text) if lang.lower() in ("", "python", "py", "python3")]
+    blocks = [b for lang, b in _FENCE.findall(text)
+              if lang.lower() in ("", "python", "py", "python3")]
     return max(blocks, key=len).strip() if blocks else text.strip()
 
 

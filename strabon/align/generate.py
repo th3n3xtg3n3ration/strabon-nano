@@ -18,7 +18,7 @@ from strabon.harness.kinds import Param, kind
 
 from . import quality
 from .codebox import run_tests
-from .records import (Writer, assign_splits, is_near_duplicate, read, record_id, words, write)
+from .records import Writer, assign_splits, is_near_duplicate, read, record_id, words, write
 from .teacher import Teacher
 
 SYSTEM = ("Sen Strabon'sun, Türkçe konuşan yardımsever bir yapay zekâ asistanısın. Doğru, açık ve "
@@ -92,8 +92,9 @@ def code_score(prompt: dict, answer: str) -> float:
 
 def is_narration(text: str) -> bool:
     """True for "a teacher asks ...", a scene about a user instead of the user's message."""
-    return bool(re.match(r"\s*(bir|sınıfta|okulda|evde|iş yerinde|\w+ (giyen|ceketli) bir)\b[^?!\n]*\b"
-                         r"(soruyor|istiyor|istemektedir|merak ediyor|anlatıyor|söylüyor|düşünüyor)\b",
+    return bool(re.match(r"\s*(bir|sınıfta|okulda|evde|iş yerinde|\w+ (giyen|ceketli) bir)\b"
+                         r"[^?!\n]*\b(soruyor|istiyor|istemektedir|merak ediyor|anlatıyor"
+                         r"|söylüyor|düşünüyor)\b",
                          text, re.I)) or bool(re.match(r"\s*kullanıcı\b", text, re.I))
 
 
@@ -114,7 +115,8 @@ def _task_is_sound(task: dict) -> str:
     name, tests = task["fonksiyon"].strip(), task["testler"]
     if not signature(task):
         return "the solution does not define the function"
-    if len(set(tests)) < 4 or any(name not in t or not t.strip().startswith("assert") for t in tests):
+    if len(set(tests)) < 4 or any(name not in t or not t.strip().startswith("assert")
+                                  for t in tests):
         return "the tests do not call the function"
     result = run_tests(quality.python_code(task["cozum"]), tests)
     if result["passed"] < len(tests):
@@ -159,7 +161,8 @@ def prompts(ctx) -> dict:
             topic, level = rng.choice(seeds["code_topics"]), rng.choice(seeds["levels"])
             reply = teacher.ask(_user(
                 f"Özgün bir Python kodlama görevi yaz. Konu: {topic}. Düzey: {level}.\n"
-                "gorev: Türkçe görev metni. Fonksiyonun tam adını, parametrelerini, dönüş değerini ve uç "
+                "gorev: Türkçe görev metni. Fonksiyonun tam adını, parametrelerini, dönüş "
+                "değerini ve uç "
                 "durumları açıkça belirt.\nfonksiyon: yalnızca fonksiyonun adı.\n"
                 "cozum: yalnızca standart kütüphaneyi kullanan, doğru Python kodu.\n"
                 "testler: her biri tek satırlık, fonksiyonu çağıran ve sonucu == ile karşılaştıran "
@@ -168,7 +171,7 @@ def prompts(ctx) -> dict:
 
         for name, wanted, ask in (("chat", ctx.p.chat, ask_chat), ("code", ctx.p.code, ask_code)):
             limit = wanted * 6 + 20         # a budget, so a weak teacher cannot loop for ever
-            for turn, (topic, reply) in teacher.map(ask, range(limit)):
+            for _, (topic, reply) in teacher.map(ask, range(limit)):
                 if count[name] >= wanted or ctx.out_of_time():
                     break
                 for item in (reply if name == "chat" else [reply]) or []:
@@ -301,9 +304,10 @@ def constitutional(ctx) -> dict:
                 shown = f"KULLANICI İSTEĞİ\n{question(prompt)}\n\nCEVAP\n{current}{failing}"
                 critique = teacher.ask(_user(
                     f"Aşağıdaki cevabı eleştir. Ölçüt olarak şu ilkeyi kullan: {rule}\n"
-                    "İlkeyi tekrar etme. Cevaptaki sorunlu yeri kısaca göster, neden yanlış olduğunu "
-                    "ve nasıl düzeltileceğini en çok üç cümlede yaz. İlke dışında açık bir bilgi veya "
-                    f"mantık hatası varsa onu da belirt. Kusur yoksa sorun_var değerini false yap.\n\n{shown}"),
+                    "İlkeyi tekrar etme. Cevaptaki sorunlu yeri kısaca göster, neden yanlış "
+                    "olduğunu ve nasıl düzeltileceğini en çok üç cümlede yaz. İlke dışında açık "
+                    "bir bilgi veya mantık hatası varsa onu da belirt. Kusur yoksa sorun_var "
+                    f"değerini false yap.\n\n{shown}"),
                     500, 0.2, _CRITIQUE, turn)
                 if not critique:
                     break
@@ -313,12 +317,14 @@ def constitutional(ctx) -> dict:
                 revision = teacher.ask(_user(
                     f"Cevabı eleştiriyi gidererek yeniden yaz. Yalnızca kullanıcıya verilecek yeni "
                     "cevabı yaz, eleştiriden söz etme. Kod varsa ```python bloğuna koy.\n\n"
-                    f"{shown}\n\nELEŞTİRİ\n{critique['elestiri']}"), ctx.p.max_tokens, 0.4, seed=turn)
+                    f"{shown}\n\nELEŞTİRİ\n{critique['elestiri']}"),
+                ctx.p.max_tokens, 0.4, seed=turn)
                 if revision and not quality.problem(revision, prompt["kind"]):
                     current = revision
             record = {"id": prompt["id"], "history": history, "first": first, "last": current}
             if current == first:
-                usable = not quality.problem(first, prompt["kind"]) and drafts[prompt["id"]][0]["finished"] \
+                usable = not quality.problem(first, prompt["kind"]) \
+                    and drafts[prompt["id"]][0]["finished"] \
                     and (prompt["kind"] == "chat" or code_score(prompt, first) == 1.0)
                 record["result"] = "already_good" if usable else "unusable"
             elif prompt["kind"] == "code":
@@ -330,7 +336,7 @@ def constitutional(ctx) -> dict:
             return record
 
         waiting = [p for p in todo if p["id"] in drafts and p["id"] not in out.ids]
-        for prompt, record in teacher.map(improve, waiting):
+        for _, record in teacher.map(improve, waiting):
             if ctx.out_of_time():
                 break
             out.add(record)
@@ -342,10 +348,12 @@ def constitutional(ctx) -> dict:
     good = [r for r in logs if r["result"] != "unusable"]
     write(ctx.folder / "sft.jsonl", [
         {"id": r["id"], "kind": by_id[r["id"]]["kind"], "messages": [
-            *by_id[r["id"]]["messages"], {"role": "assistant", "content": r["last"]}]} for r in good])
+            *by_id[r["id"]]["messages"], {"role": "assistant", "content": r["last"]}]}
+            for r in good])
     write(ctx.folder / "pairs.jsonl", [
         {"id": r["id"] + "-cai", "messages": by_id[r["id"]]["messages"], "chosen": r["last"],
-         "rejected": r["first"], "source": "constitutional"} for r in logs if r["result"] == "revised"])
+         "rejected": r["first"], "source": "constitutional"}
+        for r in logs if r["result"] == "revised"])
     return {name: sum(r["result"] == name for r in logs)
             for name in ("revised", "already_good", "unusable")}
 
@@ -393,7 +401,7 @@ def ai_feedback(ctx) -> dict:
             return {**record, "chosen": best, "rejected": worst} if worst else record
 
         waiting = [p for p in todo if p["id"] in drafts and p["id"] not in out.ids]
-        for prompt, record in teacher.map(rank, waiting):
+        for _, record in teacher.map(rank, waiting):
             if ctx.out_of_time():
                 break
             out.add(record)

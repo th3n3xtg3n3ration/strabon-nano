@@ -78,7 +78,8 @@ def main() -> int:
         check("resuming restores the optimiser and the data order",
               bool(start["optimizer"]["state"]) and "state" in start["loader"])
         check("a resumed run ends with the same weights as a whole one", all(
-            torch.allclose(a, b, atol=1e-5) for a, b in zip(whole.parameters(), resumed.parameters())))
+            torch.allclose(a, b, atol=1e-5)
+            for a, b in zip(whole.parameters(), resumed.parameters(), strict=True)))
 
         best = torch.load(root / "a" / "best.pt", map_location="cpu", weights_only=True)
         best["best_val"] = -1.0         # nothing can beat this
@@ -98,7 +99,7 @@ def main() -> int:
             TrainConfig(grad_accum=1), 2)
         check("the benchmark changes neither weights nor optimiser state",
               not optimizer.state_dict()["state"]
-              and all(torch.equal(a, b) for a, b in zip(weights, model.parameters())))
+              and all(torch.equal(a, b) for a, b in zip(weights, model.parameters(), strict=True)))
 
         schedule = TrainConfig(lr=1.0, warmup_steps=10, total_steps=100)
         check("the schedule warms up, peaks and decays to its floor",

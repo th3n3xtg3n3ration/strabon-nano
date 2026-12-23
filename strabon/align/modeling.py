@@ -101,7 +101,7 @@ def collate(examples: list[tuple[list[int], list[int]]], pad: int) -> dict:
     """Right-pad to the longest example."""
     width = max(len(ids) for ids, _ in examples)
     ids = torch.tensor([i + [pad] * (width - len(i)) for i, _ in examples])
-    labels = torch.tensor([l + [IGNORE] * (width - len(l)) for _, l in examples])
+    labels = torch.tensor([t + [IGNORE] * (width - len(t)) for _, t in examples])
     attention = torch.tensor([[1] * len(i) + [0] * (width - len(i)) for i, _ in examples])
     where = device()
     return {"input_ids": ids.to(where), "attention_mask": attention.to(where),

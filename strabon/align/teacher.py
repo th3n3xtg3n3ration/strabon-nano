@@ -11,6 +11,7 @@ services forbid it. The Qwen3 weights used here are Apache 2.0.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import subprocess
 import sys
@@ -54,10 +55,8 @@ class Teacher:
                 self.server.kill()
                 self.server.wait()
         elif self.kind == "ollama":     # give the memory back to the next stage
-            try:
+            with contextlib.suppress(OSError):
                 self._post("/api/generate", {"model": self.model, "keep_alive": 0}, 30)
-            except OSError:
-                pass
 
     def _wait_until_ready(self, seconds: int = 1800) -> None:
         end = time.time() + seconds
@@ -127,4 +126,4 @@ class Teacher:
         with ThreadPoolExecutor(self.parallel) as pool:
             for start in range(0, len(items), self.parallel):
                 chunk = items[start:start + self.parallel]
-                yield from zip(chunk, pool.map(function, chunk))
+                yield from zip(chunk, pool.map(function, chunk), strict=True)

@@ -154,8 +154,9 @@ def _encode_sft(ctx, tokenizer):
     train, held = _split(records, ctx.p.seed)
 
     def encode(group):
-        found = (modeling.encode_example(tokenizer, r["messages"][:-1], r["messages"][-1]["content"],
-                                         ctx.p.max_length) for r in group)
+        found = (modeling.encode_example(tokenizer, r["messages"][:-1],
+                                         r["messages"][-1]["content"], ctx.p.max_length)
+                 for r in group)
         return [e for e in found if e]
 
     train, held = encode(train), encode(held)
@@ -183,7 +184,8 @@ def sft(ctx) -> dict:
     with model.disable_adapter():
         before = _mean(model, loss_of, held, ctx.p.batch)
     result = fit(ctx, model, _steps(ctx, len(train)),
-                 lambda i: (loss_of(_pick(train, ctx.p.seed, i, ctx.p.batch)), {}), ctx.p.accumulate)
+                 lambda i: (loss_of(_pick(train, ctx.p.seed, i, ctx.p.batch)), {}),
+                 ctx.p.accumulate)
     after = _mean(model, loss_of, held, ctx.p.batch)
     _finish(ctx, model, tokenizer)
     return {"loss_before": before, "loss_after": after, "improvement": before - after,
@@ -244,7 +246,7 @@ def _continue(model, tokenizer, prompts: list[list[int]], max_new_tokens: int, t
                          eos_token_id=end, pad_token_id=pad, use_cache=True)
     model.train()
     examples = []
-    for prompt, row in zip(prompts, out[:, width:].tolist()):
+    for prompt, row in zip(prompts, out[:, width:].tolist(), strict=True):
         if end in row:
             row = row[:row.index(end) + 1]
         examples.append((prompt + row, [losses.IGNORE] * len(prompt) + row))
@@ -379,7 +381,7 @@ def grpo(ctx) -> dict:
             values = torch.sigmoid(reward_scores(judge, batch)).tolist()
         # Broken answers get nothing, whatever a learned judge thinks of them.
         return [0.0 if not done or quality.problem(text, record["kind"]) else value
-                for value, text, done in zip(values, texts, finished)]
+                for value, text, done in zip(values, texts, finished, strict=True)]
 
     def step_loss(i):
         chosen = _pick(prompts, ctx.p.seed, i, ctx.p.batch)
@@ -408,6 +410,9 @@ def grpo(ctx) -> dict:
     result = fit(ctx, model, ctx.p.steps, step_loss, ctx.p.accumulate, save_every=20)
     _finish(ctx, model, tokenizer)
     part = max(1, len(history) // 5)
-    average = lambda rows, column: sum(r[column] for r in rows) / max(1, len(rows))
+
+    def average(rows, column):
+        return sum(r[column] for r in rows) / max(1, len(rows))
+
     return {"reward_first": average(history[:part], 0), "reward_last": average(history[-part:], 0),
             "kl": average(history[-part:], 1), **result}

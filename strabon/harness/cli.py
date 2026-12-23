@@ -81,8 +81,16 @@ def _show(command: str, result: dict) -> None:
             for p, s in k["params"].items():
                 default = "required" if s.get("required") else f"default {s['default']}"
                 print(f"    {p} ({s['type']}, {default}) {s['help']}")
+    elif command == "check":
+        print(f"ok: {result['project']}, {len(result['stages'])} stages")
+    elif command == "stop":
+        print(f"{result['project']}: the running stage is asked to stop")
+    elif command == "stale":
+        for f in result["folders"]:
+            print(f"  {f['megabytes']:>8} MB  {f['path']}")
+        print(f"{len(result['folders'])} unused folders, nothing deleted")
     else:
-        print(json.dumps(result, indent=2, ensure_ascii=False))
+        print(f"{result['project']}: {result['status']}")
 
 
 def run(argv: list[str]) -> int:

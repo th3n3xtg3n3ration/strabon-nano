@@ -80,7 +80,8 @@ def test_losses() -> None:
 
 def test_codebox() -> None:
     good = "def f(x):\n    return x + 1"
-    check("correct code passes", run_tests(good, ["assert f(1) == 2", "assert f(2) == 3"])["passed"] == 2)
+    passing = run_tests(good, ["assert f(1) == 2", "assert f(2) == 3"])
+    check("correct code passes", passing["passed"] == 2)
     check("wrong code fails", run_tests(good, ["assert f(1) == 5"])["passed"] == 0)
     check("one failing test does not hide the others",
           run_tests(good, ["assert f(1) == 5", "assert f(1) == 2"])["passed"] == 1)
@@ -120,9 +121,11 @@ def test_records_and_quality(root: Path) -> None:
     assign_splits(again)
     check("the split does not depend on order", {(r["id"], r["kind"], r["split"]) for r in rows}
           == {(r["id"], r["kind"], r["split"]) for r in again})
-    check("the quality rules accept a good answer", quality.problem(ANSWER) == "", quality.problem(ANSWER))
+    check("the quality rules accept a good answer", quality.problem(ANSWER) == "",
+          quality.problem(ANSWER))
     for name, text in (("leaked reasoning", "Okay, I need to think. " + ANSWER),
-                       ("English", "This answer is written in English and it is quite long indeed."),
+                       ("English",
+                        "This answer is written in English and it is quite long indeed."),
                        ("an open code block", ANSWER + "\n```python\nx = 1"),
                        ("repetition", "bu cümle sürekli olarak kendini yine tekrar ediyor " * 6)):
         check(f"the quality rules refuse {name}", quality.problem(text) != "")
@@ -132,7 +135,8 @@ def test_records_and_quality(root: Path) -> None:
     check("the quality rules refuse foreign letters inside Turkish",
           quality.problem(ANSWER + " Biraz ngủye geçmek iyi olur.") == "foreign letters")
     check("python_code takes the longest block",
-          quality.python_code("a\n```python\nx\n```\nb\n```python\nlonger = 1\n```") == "longer = 1")
+          quality.python_code("a\n```python\nx\n```\nb\n```python\nlonger = 1\n```")
+          == "longer = 1")
 
     check("a scene about a user is not a user's message",
           is_narration("Bir anne, çocuğuna kırık bir bacağı varsa ne yapacağını anlatmak istiyor.")

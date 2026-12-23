@@ -33,13 +33,14 @@ def test_pipeline(root: Path) -> None:
     tokenizer, model = modeling.load_tokenizer(tiny), modeling.load_model(tiny, "fp32")
     talk = [{"role": "user", "content": "Merhaba"}]
     ids, labels = modeling.encode_example(tokenizer, talk, ANSWER, 512)
-    trained = [i for i, label in zip(ids, labels) if label != -100]
+    trained = [i for i, label in zip(ids, labels, strict=True) if label != -100]
     check("only the answer and its end are trained",
           tokenizer.decode(trained) == ANSWER + "<|im_end|>")
     check("an answer that does not fit is skipped, not cut",
           modeling.encode_example(tokenizer, talk, ANSWER, 20) is None)
     alone = modeling.sample(model, tokenizer, [talk], 12, 0.0)
-    both = modeling.sample(model, tokenizer, [talk, [{"role": "user", "content": "Uzun soru " * 9}]],
+    longer = [{"role": "user", "content": "Uzun soru " * 9}]
+    both = modeling.sample(model, tokenizer, [talk, longer],
                            12, 0.0)
     check("padding does not change an answer", alone[0] == both[0])
 

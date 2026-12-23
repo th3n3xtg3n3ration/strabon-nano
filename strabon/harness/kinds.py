@@ -8,8 +8,9 @@ is checked before anything runs, and `harness kinds` can describe it.
 from __future__ import annotations
 
 import importlib
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 REQUIRED = object()
 

@@ -62,7 +62,8 @@ def main() -> int:
         order = list(first.stages)
         check("references decide the order", order == ["prompts", "sft", "cai", "dpo"], str(order))
         check("the same file gives the same keys",
-              [s.key for s in load(project()).stages.values()] == [s.key for s in first.stages.values()])
+              [s.key for s in load(project()).stages.values()]
+              == [s.key for s in first.stages.values()])
 
         changed = load(project(lr=2e-4))
         differs = [n for n in order if changed.stages[n].key != first.stages[n].key]
@@ -75,12 +76,13 @@ def main() -> int:
         for name, extra, wanted in (
                 ("unknown kind", {"a": {"kind": "nope"}}, "bad-project"),
                 ("unknown parameter", {"a": {"kind": "sft", "with": {"lrr": 1}}}, "bad-project"),
-                ("wrong type", {"a": {"kind": "sft", "with": {"model": 3, "data": []}}}, "bad-project"),
+                ("wrong type", {"a": {"kind": "sft", "with": {"model": 3, "data": []}}},
+                 "bad-project"),
                 ("unknown reference", {"a": {"kind": "sft", "with": {"model": "@zz", "data": []}}},
                  "bad-project"),
                 ("circle", {"a": {"kind": "sft", "with": {"model": "@b", "data": []}},
                             "b": {"kind": "sft", "with": {"model": "@a", "data": []}}}, "cycle")):
-            got = code_of(lambda: load(project(extra=extra)))
+            got = code_of(lambda extra=extra: load(project(extra=extra)))
             check(f"refuses: {name}", got == wanted, got)
 
         state = State(first.out)
@@ -131,7 +133,7 @@ def main() -> int:
 
     for config in sorted(Path("configs").glob("*.json")):
         if "stages" in json.loads(config.read_text(encoding="utf-8")):
-            check(f"{config} is valid", code_of(lambda: load(config)) == "no error")
+            check(f"{config} is valid", code_of(lambda config=config: load(config)) == "no error")
 
     for name, passed, detail in RESULTS:
         print(f"[{'PASS' if passed else 'FAIL'}] {name}" + (f"  ({detail})" if detail else ""))

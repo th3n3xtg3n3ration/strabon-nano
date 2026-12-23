@@ -70,7 +70,7 @@ def evaluate(ctx) -> dict:
                     chunk = todo[start:start + 8]
                     replies = modeling.sample(model, tokenizer, [t["messages"] for t in chunk],
                                               ctx.p.max_tokens, temperature=0.0)
-                    for test, (text, finished) in zip(chunk, replies):
+                    for test, (text, finished) in zip(chunk, replies, strict=True):
                         out.add({"id": test["id"], "text": text, "finished": finished})
                 del model
                 modeling.free()
@@ -84,9 +84,9 @@ def evaluate(ctx) -> dict:
             mine, base = answers[name], answers[ctx.p.baseline]
             solved = sum(code_score(t, mine[t["id"]]["text"]) == 1.0 for t in code)
 
-            def judge(test):
+            def judge(test, mine=mine, base=base):
                 a, b = mine[test["id"]], base[test["id"]]
-                good = [r["finished"] and not quality.problem(r["text"]) for r in (a, b)]
+                good = [r["finished"] and not quality.problem(r["text"], "chat") for r in (a, b)]
                 if a["text"] == b["text"] or good == [False, False]:
                     return 0
                 if good[0] != good[1]:

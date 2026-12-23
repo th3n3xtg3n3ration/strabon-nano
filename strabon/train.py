@@ -120,7 +120,7 @@ def _benchmark_step_time(model, loader, optimizer, scaler, autocast,
     elapsed = time.time() - started
 
     optimizer.load_state_dict(saved_state)
-    for group, lr in zip(optimizer.param_groups, saved):
+    for group, lr in zip(optimizer.param_groups, saved, strict=True):
         group["lr"] = lr
     return elapsed / steps
 

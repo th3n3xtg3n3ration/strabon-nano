@@ -11,6 +11,7 @@ against a determined attacker, so do not feed it code from strangers.
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import json
 import os
@@ -94,10 +95,9 @@ def run_tests(code: str, tests: list[str], seconds: int = 5) -> dict:
         except subprocess.TimeoutExpired:
             return failure
         finally:
-            try:            # the group may hold children the candidate started
+            # The group may hold children the candidate started.
+            with contextlib.suppress(ProcessLookupError, PermissionError):
                 os.killpg(process.pid, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
-                pass
             process.wait()
     for line in stdout.splitlines():
         if line.startswith(mark):
