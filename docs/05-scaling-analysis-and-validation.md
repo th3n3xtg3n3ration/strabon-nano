@@ -194,14 +194,28 @@ Makine öğrenmesi kodundaki hatalar tipik olarak **sessizdir**: program çökme
 ve kayıp yine düşer, ancak model yanlış bir şey öğrenir. Bu nedenle sınamalar
 "çalışıyor mu" yerine **sağlanması gereken özellikleri** denetler.
 
-Depodaki 33 sınamanın tamamı çevrimdışı çalışır; veri kümesi veya ağ erişimi
-gerektirmez.
+Ön eğitimin 43 sınamasının tamamı çevrimdışı çalışır; veri kümesi veya ağ
+erişimi gerektirmez.
 
 ```
 python -m tests.test_model       10 sınama
 python -m tests.test_tokenizer    7 sınama
 python -m tests.test_data        16 sınama
+python -m tests.test_train       10 sınama
 ```
+
+`make -j4 check` bunları, eğitim sonrası hattın sınamalarını ve belgelerin
+denetimini birlikte çalıştırır.
+
+### Eğitim döngüsü sınamaları
+
+| Sınama | Denetlenen özellik | Yakaladığı hata |
+|---|---|---|
+| Tek pencerelik dosya | Son token da hedef olur | Bir eksik sınır, okunamayan küçük dosya |
+| Kesip sürdürme | Kesilen koşu kesilmeyenle aynı ağırlığa ulaşır | Eniyileyici veya veri sırasının unutulması |
+| Daha iyi `best.pt` korunur | Sürdürülen koşu en iyi kaybı hatırlar | Daha kötü modelin en iyinin üzerine yazılması |
+| Ölçüm adımları | Ağırlık da eniyileyici durumu da değişmez | Bütçe ölçümünün eğitimi bozması |
+| Çizelge | Isınma, tepe ve taban değerleri | Kosinüsün yeniden yükselmesi |
 
 ### Model sınamaları — gerekçeleriyle
 

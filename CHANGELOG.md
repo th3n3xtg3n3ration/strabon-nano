@@ -20,6 +20,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   setup script for a Google GPU (`configs/`, `scripts/setup_gpu.sh`)
 - `make check`, a pre-push hook, a CI workflow and `AGENTS.md`
 - Pretraining and sampling on Apple GPUs, and tests of the training loop
+- Chapter 7 rewritten as a guide with a first run step by step, and chapter 8
+  on the harness
+- Four diagrams drawn from one palette by `scripts/draw_diagrams.py`, and a
+  test that keeps links, drawings and the palette consistent
+- `ruff` as a linter in `make check`, with `requirements-dev.txt`
 
 ### Fixed
 
@@ -36,6 +41,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Checkpoints are written whole or not at all, and are loaded without running
   pickled code
 - bf16 is chosen only where the GPU has hardware for it
+- Post-training training steps no longer compute logits for the prompt, which
+  with gradient checkpointing on Apple GPUs halved the memory of a DPO step
+- The harness could miss stage kinds when a module had been imported first,
+  and it waited forever on a process the kernel had not released
+- Judge verdicts survive a cut evaluation, long chats are trimmed to fit the
+  context, and a stage does not start with less than 5 GB of free disk
 
 ---
 

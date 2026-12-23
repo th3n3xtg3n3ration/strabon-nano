@@ -2,4 +2,4 @@
 # Runs make check before a push. Installed with make hooks.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-make -j3 check
+make -j4 check

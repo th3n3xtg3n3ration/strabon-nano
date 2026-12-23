@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="t d">
+  <title id="t">Ön eğitim hattı</title>
+  <desc id="d">Veri indirilir ve süzülür, tokenizer eğitilir, metin kodlanır, model bir süre bütçesiyle eğitilir ve metin üretir.</desc>
+  <defs>
+    <marker id="head" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5B6475"/></marker>
+    <marker id="head-hot" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#E0764F"/></marker>
+    <style>
+      text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #16243F; }
+      .t { font-size: 28px; font-weight: 700; }
+      .lead { font-size: 15px; fill: #5B6475; }
+      .h { font-size: 15px; font-weight: 700; }
+      .c { font-size: 15px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+      .s { font-size: 13px; fill: #5B6475; }
+      .g { font-size: 13px; font-weight: 700; fill: #5B6475; letter-spacing: 1px; }
+      .l { font-size: 12px; fill: #5B6475; }
+      .card { fill: #FFFFFF; stroke: #D9D2C5; stroke-width: 1.5; }
+      .hot-card { fill: #FBE7DE; stroke: #E0764F; stroke-width: 1.5; }
+      .group { fill: #F4EFE6; stroke: none; }
+      .arrow { stroke: #5B6475; stroke-width: 2; stroke-linecap: round; fill: none; marker-end: url(#head); }
+      .hot { stroke: #E0764F; stroke-width: 2; stroke-linecap: round; fill: none; marker-end: url(#head-hot); }
+    </style>
+  </defs>
+  <rect width="1280" height="400" fill="#FBF8F3"/>
+  <text class="t" x="56" y="70">Ön eğitim hattı</text>
+  <text class="lead" x="56" y="102">Her adım bir komuttur ve bir sonrakinin okuduğu dosyayı yazar.</text>
+  <rect class="card" x="56" y="160" width="172" height="104" rx="12"/>
+  <text class="h" x="142" y="199" text-anchor="middle">İndir</text>
+  <text class="s" x="142" y="221" text-anchor="middle">FineWeb-2 %80</text>
+  <text class="s" x="142" y="239" text-anchor="middle">Vikipedi %20</text>
+  <text class="l" x="142" y="300" text-anchor="middle">strabon.data</text>
+  <rect class="card" x="256" y="160" width="172" height="104" rx="12"/>
+  <text class="h" x="342" y="199" text-anchor="middle">Süz</text>
+  <text class="s" x="342" y="221" text-anchor="middle">Türkçe harf oranı</text>
+  <text class="s" x="342" y="239" text-anchor="middle">tekrar, tekilleştirme</text>
+  <text class="l" x="342" y="300" text-anchor="middle">strabon.data</text>
+  <path class="arrow" d="M232 212 L250 212"/>
+  <rect class="card" x="456" y="160" width="172" height="104" rx="12"/>
+  <text class="h" x="542" y="199" text-anchor="middle">Tokenizer</text>
+  <text class="s" x="542" y="221" text-anchor="middle">bayt düzeyi BPE</text>
+  <text class="s" x="542" y="239" text-anchor="middle">kesme işaretine duyarlı</text>
+  <text class="l" x="542" y="300" text-anchor="middle">strabon.tokenizer</text>
+  <path class="arrow" d="M432 212 L450 212"/>
+  <rect class="card" x="656" y="160" width="172" height="104" rx="12"/>
+  <text class="h" x="742" y="199" text-anchor="middle">Kodla</text>
+  <text class="s" x="742" y="221" text-anchor="middle">train.bin, val.bin</text>
+  <text class="s" x="742" y="239" text-anchor="middle">uint16 dizisi</text>
+  <text class="l" x="742" y="300" text-anchor="middle">strabon.data</text>
+  <path class="arrow" d="M632 212 L650 212"/>
+  <rect class="hot-card" x="856" y="160" width="172" height="104" rx="12"/>
+  <text class="h" x="942" y="199" text-anchor="middle">Eğit</text>
+  <text class="s" x="942" y="221" text-anchor="middle">AdamW, kosinüs</text>
+  <text class="s" x="942" y="239" text-anchor="middle">süre bütçesi</text>
+  <text class="l" x="942" y="300" text-anchor="middle">strabon.train</text>
+  <path class="arrow" d="M832 212 L850 212"/>
+  <rect class="card" x="1056" y="160" width="172" height="104" rx="12"/>
+  <text class="h" x="1142" y="199" text-anchor="middle">Üret</text>
+  <text class="s" x="1142" y="221" text-anchor="middle">sıcaklık, top-k</text>
+  <text class="s" x="1142" y="239" text-anchor="middle">top-p</text>
+  <text class="l" x="1142" y="300" text-anchor="middle">strabon.sample</text>
+  <path class="arrow" d="M1032 212 L1050 212"/>
+  <text class="s" x="56" y="352" text-anchor="start">Eğitim her kontrol noktasında last.pt, doğrulama kaybı en düşük olduğunda best.pt yazar. --resume kesilen koşuyu aynı ağırlıklara ulaşacak biçimde sürdürür.</text>
+</svg>

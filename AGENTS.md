@@ -10,8 +10,9 @@ the same way.
 
 ## Rules
 
-1. Run `make check` before you finish. The tests need no network and no
-   downloaded model: they use a tiny random model and a scripted teacher.
+1. Run `make -j4 check` before you finish: the linter, the docs check and
+   every suite. The tests need no network and no downloaded model: they use a
+   tiny random model and a scripted teacher.
 2. Deterministic before generative. If a check can be code (a test, a filter,
    a gate), it is code, not a prompt.
 3. Nothing trains on a prompt whose split is `test`. A test enforces it.
@@ -37,3 +38,5 @@ the same way.
 | A new kind of stage | `strabon/align/`, with `@kind`, and a test in `tests/test_align.py` |
 | Planning, state, limits, gates | `strabon/harness/`, and `tests/test_harness.py` |
 | An objective | `strabon/align/losses.py`, checked against a hand calculation |
+| A diagram | `scripts/draw_diagrams.py`, then `make diagrams` |
+| A guide | `docs/`, in Turkish, with real output, linked from `docs/README.md` |

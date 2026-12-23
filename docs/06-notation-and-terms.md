@@ -1,4 +1,4 @@
-**[← 5. Ölçekleme ve doğrulama](05-scaling-analysis-and-validation.md) | [İçindekiler](README.md)**
+**[← 5. Ölçekleme ve doğrulama](05-scaling-analysis-and-validation.md) | [İçindekiler](README.md) | Sonraki: [7. Eğitim sonrası hizalama →](07-post-training.md)**
 
 ---
 
@@ -207,4 +207,4 @@ Koddaki `batch_size` mikro-yığındır; etkin yığın biriktirmeyle çarpılı
 
 ---
 
-**[← 5. Ölçekleme ve doğrulama](05-scaling-analysis-and-validation.md) | [İçindekiler](README.md)**
+**[← 5. Ölçekleme ve doğrulama](05-scaling-analysis-and-validation.md) | [İçindekiler](README.md) | Sonraki: [7. Eğitim sonrası hizalama →](07-post-training.md)**

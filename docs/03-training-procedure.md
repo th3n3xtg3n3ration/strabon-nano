@@ -7,6 +7,8 @@
 Eğitim, §1.3'teki $\mathcal{L}(\theta)$'yi enküçültmektir. Bu bölüm kullanılan
 eniyileyiciyi, çizelgeyi ve sayısal uygulamayı tanımlar.
 
+![Ön eğitim hattı](assets/pretraining.svg)
+
 ---
 
 ## 3.1 Eniyileyici: AdamW
@@ -227,9 +229,13 @@ sorgular ve otomatik seçer:
 |---|---|
 | Ampere ve sonrası (A100, RTX 30/40, L4) | bf16, ölçekleyici kapalı |
 | Turing ve öncesi (T4, P100, RTX 20) | fp16 + GradScaler |
+| Apple GPU (MPS) | fp32 |
 | GPU yok | fp32 |
 
 Kaggle'ın T4'ü Turing mimarisidir ve bf16 desteklemez; ikinci satır uygulanır.
+Seçim `torch.cuda.is_bf16_supported()`'a değil hesaplama yeteneğine bakar
+(8.0 ve üstü). O işlev, bf16'yı yalnızca öykünerek yavaşça çalıştıran
+kartlarda da `True` döner.
 
 **TF32 notu.** Kod ayrıca `torch.backends.cuda.matmul.allow_tf32 = True`
 ayarlar. TF32, Ampere ve sonrasında bulunan bir matris çarpımı biçimidir:
@@ -269,11 +275,16 @@ $$
 olur; ağırlık sönümü de $\eta$ ile çarpıldığından o da etkisizdir. Parametreler
 kımıldamaz.
 
-**Kalan etki.** Parametreler değişmese de AdamW'nin iç durumu ilerler: $m_t$,
-$v_t$ momentleri güncellenir ve adım sayacı $t$ artar. Dolayısıyla gerçek
-eğitimin ilk adımında sapma düzeltmesi $(1-\beta_1^{t})$ zaten 27 adım
-"ısınmış" durumdadır. Etki küçüktür ve ısınma çizelgesiyle örtüşür; yine de
-tam bir sıfırlama isteniyorsa ölçümden sonra eniyileyici yeniden kurulmalıdır.
+**Eniyileyici durumu.** Parametreler değişmese de AdamW'nin iç durumu
+ilerlerdi: $m_t$, $v_t$ momentleri güncellenir ve adım sayacı $t$ artar.
+Gerçek eğitimin ilk adımı, sapma düzeltmesi 27 adım "ısınmış" olarak
+başlardı. Kod bu yüzden ölçümden önce eniyileyicinin durumunu kopyalar ve
+ölçümden sonra geri yükler. Eğitim, ölçüm hiç yapılmamış gibi başlar;
+`tests/test_train.py` bunu denetler.
+
+**Sürdürülen koşu.** `--resume` ile `--minutes` birlikte verilirse bütçe
+kalan adımlara eklenir: koşu kaldığı adımdan başlar ve verilen süre kadar
+daha eğitir.
 
 **Doğrulama.** Düzeltmeden önce ilk adımdaki kayıp $\log V$'nin altında
 çıkıyordu. Düzeltmeden sonra $V = 4096$ için ölçülen: $8{,}3399$, beklenen
@@ -290,6 +301,21 @@ Doğrulama kümesi, belgelerin `val_fraction = 0,0005` oranıyla ($\approx$ 1/20
 
 - `best.pt` — en düşük doğrulama kaybının görüldüğü adım
 - `last.pt` — son adım
+
+Doğrulama her seferinde aynı yığınları kullanır, bu yüzden iki ölçüm
+karşılaştırılabilir. Eğitimin sonundaki model de `best.pt` için aday olur;
+`eval_every`'den kısa bir koşu bile bir `best.pt` bırakır.
+
+**Kesintiye dayanıklılık.** Kontrol noktası önce geçici bir dosyaya yazılır,
+sonra eskisinin yerine taşınır. Yazma sırasında kesilen koşu bozuk dosya
+bırakmaz. Kontrol noktası en iyi doğrulama kaybını, fp16 ölçekleyicisinin
+durumunu ve veri sırasını da saklar. `--resume` ile sürdürülen koşu, hiç
+kesilmemiş koşuyla aynı ağırlıklara ulaşır; `tests/test_train.py` bunu
+$10^{-5}$ toleransla denetler.
+
+Kontrol noktaları `torch.load(..., weights_only=True)` ile okunur. Dosyada
+yalnızca tensörler ve basit değerler vardır, bu yüzden yüklemek kod
+çalıştırmaz.
 
 **Ayrım ne zaman anlamlı.** Aşırı uyum (overfitting), model veriyi genellemek
 yerine ezberlediğinde ortaya çıkar; belirtisi eğitim kaybı düşerken doğrulama
